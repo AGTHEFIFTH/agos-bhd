@@ -52,7 +52,7 @@
       line-height: 1.6;
       transition: background-color 0.25s ease, color 0.25s ease;
     }
-    .auth-gate {
+        .auth-gate {
       position: fixed; inset: 0; z-index: 200;
       background: radial-gradient(circle at top, rgba(139, 92, 246, 0.22), var(--bg-main) 65%);
       backdrop-filter: blur(14px);
@@ -72,16 +72,22 @@
     .auth-box h2 { font-size: 1.35rem; margin-bottom: 6px; }
     .auth-box p.auth-sub { color: var(--text-muted); font-size: 0.86rem; margin-bottom: 18px; }
     .auth-error { color: var(--danger); font-size: 0.82rem; font-weight: 600; margin-bottom: 10px; display: none; }
+    .auth-success { color: var(--success); font-size: 0.82rem; font-weight: 600; margin-bottom: 10px; display: none; }
     .auth-submit {
       width: 100%; background-color: var(--accent); color: #fff; border: none;
       padding: 12px; border-radius: 10px; font-size: 0.95rem; font-weight: 700; cursor: pointer; margin-top: 4px;
+    }
+    .auth-switch-btn {
+      width: 100%; background-color: var(--accent-soft); color: var(--accent);
+      border: 1px solid var(--border); padding: 10px; border-radius: 10px; font-size: 0.86rem;
+      font-weight: 700; cursor: pointer; margin-top: 8px;
     }
     .auth-divider { text-align: center; margin: 14px 0; font-size: 0.78rem; color: var(--text-muted); }
     .guest-btn {
       width: 100%; background-color: transparent; color: var(--text-main);
       border: 1px solid var(--border); padding: 10px; border-radius: 10px; font-size: 0.88rem; font-weight: 600; cursor: pointer;
     }
-        header {
+    header {
       position: sticky; top: 0; z-index: 50; backdrop-filter: blur(14px);
       background-color: color-mix(in srgb, var(--bg-main) 72%, transparent);
       border-bottom: 1px solid var(--border); padding: 14px 20px;
@@ -95,7 +101,7 @@
       font-weight: 600; padding: 6px 10px; border-radius: 8px; transition: 0.2s ease;
     }
     nav a:hover { color: var(--text-main); background-color: var(--accent-soft); }
-    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .user-pill {
       display: none; align-items: center; gap: 6px; font-size: 0.8rem; font-weight: 700;
       padding: 6px 11px; border-radius: 999px; background-color: var(--accent-soft);
@@ -218,8 +224,8 @@
   <div class="auth-gate" id="authGate">
     <div class="auth-box">
       <span class="auth-badge">AGO'S BLACKHOLE DOMAIN</span>
-      <h2>Welcome Back</h2>
-      <p class="auth-sub">Sign in with your domain account to unlock live editing, or continue as a guest.</p>
+      <h2 id="authHeading">Welcome Back</h2>
+      <p class="auth-sub" id="authSubText">Sign in with your domain account to unlock live editing, or continue as a guest.</p>
       <div id="loginBox">
         <div class="field">
           <label for="loginUser">Username</label>
@@ -230,7 +236,26 @@
           <input id="loginPass" type="password" placeholder="••••••••" autocomplete="current-password" />
         </div>
         <div class="auth-error" id="authError">Invalid username or password.</div>
+        <div class="auth-success" id="authSuccess"></div>
         <button class="auth-submit" id="doLoginBtn" type="button">Sign In</button>
+        <button class="auth-switch-btn" id="showRegisterBtn" type="button">Create New Account</button>
+      </div>
+      <div id="registerBox" style="display:none;">
+        <div class="field">
+          <label for="regUser">Choose Username</label>
+          <input id="regUser" type="text" placeholder="e.g., nova" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="regDisplay">Display Name (optional)</label>
+          <input id="regDisplay" type="text" placeholder="e.g., Nova" />
+        </div>
+        <div class="field">
+          <label for="regPass">Choose Password / PIN</label>
+          <input id="regPass" type="password" placeholder="At least 4 characters" autocomplete="new-password" />
+        </div>
+        <div class="auth-error" id="regError"></div>
+        <button class="auth-submit" id="doRegisterBtn" type="button">Create Account</button>
+        <button class="auth-switch-btn" id="showLoginBtn" type="button">Back to Sign In</button>
       </div>
       <div class="auth-divider">or</div>
       <button class="guest-btn" id="continueGuestBtn" type="button">Continue as Guest</button>
@@ -274,8 +299,7 @@
           <div class="card"><div><h3>Character & World Concept</h3><p>Placeholder for key character sheets, lore visuals, and atmosphere studies.</p></div><div class="card-footer"><span class="tag">Novels Archive</span></div></div>
         </div>
       </section>
-
-      <section id="fan-arts">
+            <section id="fan-arts">
         <div class="section-header">
           <h2 class="section-title">FAN ARTS</h2>
           <button class="add-card-btn admin-only" data-section="fan-arts" type="button">+ Add Card</button>
@@ -296,7 +320,8 @@
           <div class="card"><div><h3>Milestone & Release Log</h3><p>Track upcoming chapters, art drops, and studio updates in one place.</p></div><div class="card-footer"><span class="tag">Updates</span></div></div>
         </div>
       </section>
-            <section id="support-us">
+
+      <section id="support-us">
         <div class="section-header">
           <h2 class="section-title">SUPPORT US</h2>
           <button class="add-card-btn admin-only" data-section="support-us" type="button">+ Add Card</button>
@@ -399,16 +424,16 @@
   </div>
 
   <footer>AGO'S BLACKHOLE DOMAIN — Experimental Build v0.6 (Gallery Picker + Live BG Customizer)</footer>
-
-  <script>
+    <script>
     (function () {
-      const ACCOUNTS = {
+      const BASE_ACCOUNTS = {
         "ago": { pass: "agos2026", displayName: "AGO", role: "Owner" },
         "team": { pass: "team2026", displayName: "Team Member", role: "Editor" }
       };
       const STORAGE_KEY = "agos_bhd_live_draft_v1";
       const SESSION_KEY = "agos_bhd_active_user_v1";
       const BG_KEY = "agos_bhd_bg_config_v1";
+      const CUSTOM_USERS_KEY = "agos_bhd_custom_accounts_v1";
       const DEFAULT_BG = {
         mobile: "bg-mobile.jpg",
         desktop: "bg-desktop.jpg",
@@ -419,10 +444,19 @@
       const htmlEl = document.documentElement;
       const toggleBtn = document.getElementById("themeToggle");
       const authGate = document.getElementById("authGate");
+      const authHeading = document.getElementById("authHeading");
+      const authSubText = document.getElementById("authSubText");
+      const loginBox = document.getElementById("loginBox");
+      const registerBox = document.getElementById("registerBox");
       const loginUserInp = document.getElementById("loginUser");
       const loginPassInp = document.getElementById("loginPass");
       const doLoginBtn = document.getElementById("doLoginBtn");
       const authError = document.getElementById("authError");
+      const authSuccess = document.getElementById("authSuccess");
+      const regUserInp = document.getElementById("regUser");
+      const regDisplayInp = document.getElementById("regDisplay");
+      const regPassInp = document.getElementById("regPass");
+      const regError = document.getElementById("regError");
       const userBadge = document.getElementById("userBadge");
       const authActionBtn = document.getElementById("authActionBtn");
       const adminToggle = document.getElementById("adminToggle");
@@ -436,6 +470,43 @@
       function safeGet(k) { try { return localStorage.getItem(k); } catch { return null; } }
       function safeSet(k, v) { try { localStorage.setItem(k, v); } catch {} }
       function safeRemove(k) { try { localStorage.removeItem(k); } catch {} }
+
+      function getAllAccounts() {
+        try {
+          const custom = JSON.parse(safeGet(CUSTOM_USERS_KEY) || "{}");
+          return { ...BASE_ACCOUNTS, ...(custom && typeof custom === "object" ? custom : {}) };
+        } catch {
+          return { ...BASE_ACCOUNTS };
+        }
+      }
+
+      function saveCustomAccount(username, accountObj) {
+        try {
+          const custom = JSON.parse(safeGet(CUSTOM_USERS_KEY) || "{}");
+          custom[username] = accountObj;
+          safeSet(CUSTOM_USERS_KEY, JSON.stringify(custom));
+        } catch {}
+      }
+
+      function switchAuthMode(mode) {
+        authError.style.display = "none";
+        authSuccess.style.display = "none";
+        regError.style.display = "none";
+        if (mode === "register") {
+          loginBox.style.display = "none";
+          registerBox.style.display = "block";
+          authHeading.textContent = "Create Account";
+          authSubText.textContent = "Register a local member account on this browser.";
+        } else {
+          registerBox.style.display = "none";
+          loginBox.style.display = "block";
+          authHeading.textContent = "Welcome Back";
+          authSubText.textContent = "Sign in with your domain account to unlock live editing, or continue as a guest.";
+        }
+      }
+
+      document.getElementById("showRegisterBtn").addEventListener("click", () => switchAuthMode("register"));
+      document.getElementById("showLoginBtn").addEventListener("click", () => switchAuthMode("login"));
 
       function getBgConfig() {
         try {
@@ -475,11 +546,12 @@
           userBadge.textContent = "👤 " + userObj.displayName;
           userBadge.classList.add("visible");
           authActionBtn.textContent = "Sign Out";
-          document.body.classList.add("is-admin");
-          adminToggle.classList.add("active");
-          adminToggle.textContent = "✅ Editing ON";
+          const canEdit = userObj.canEdit !== false;
+          document.body.classList.toggle("is-admin", canEdit);
+          adminToggle.classList.toggle("active", canEdit);
+          adminToggle.textContent = canEdit ? "✅ Editing ON" : "👁️ Preview Mode";
           document.getElementById("adminBarText").textContent = "Logged in as " + userObj.displayName + " (" + userObj.role + ")";
-          attachAdminControls();
+          if (canEdit) attachAdminControls();
           authGate.classList.add("hidden");
         } else {
           safeRemove(SESSION_KEY);
@@ -498,29 +570,73 @@
       function handleLogin() {
         const u = (loginUserInp.value || "").trim().toLowerCase();
         const p = (loginPassInp.value || "").trim();
+        authSuccess.style.display = "none";
         if (!u || !p) {
           authError.textContent = "Enter username and password.";
           authError.style.display = "block";
           return;
         }
-        const acc = ACCOUNTS[u];
+        const accounts = getAllAccounts();
+        const acc = accounts[u];
         if (acc && acc.pass === p) {
           authError.style.display = "none";
           loginUserInp.value = "";
           loginPassInp.value = "";
-          applyUserSession({ username: u, displayName: acc.displayName, role: acc.role });
+          applyUserSession({
+            username: u,
+            displayName: acc.displayName,
+            role: acc.role,
+            canEdit: acc.canEdit !== false
+          });
         } else {
           authError.textContent = "Invalid username or password.";
           authError.style.display = "block";
         }
       }
 
+      function handleRegister() {
+        const u = (regUserInp.value || "").trim().toLowerCase();
+        const displayRaw = (regDisplayInp.value || "").trim();
+        const p = (regPassInp.value || "").trim();
+
+        if (!/^[a-z0-9_]{3,18}$/.test(u)) {
+          regError.textContent = "Username must be 3-18 letters, numbers, or underscores.";
+          regError.style.display = "block";
+          return;
+        }
+        if (p.length < 4) {
+          regError.textContent = "Password must be at least 4 characters.";
+          regError.style.display = "block";
+          return;
+        }
+        const accounts = getAllAccounts();
+        if (accounts[u]) {
+          regError.textContent = "That username is already taken.";
+          regError.style.display = "block";
+          return;
+        }
+
+        const displayName = displayRaw || u;
+        saveCustomAccount(u, { pass: p, displayName, role: "Member", canEdit: false });
+
+        regError.style.display = "none";
+        regUserInp.value = "";
+        regDisplayInp.value = "";
+        regPassInp.value = "";
+        switchAuthMode("login");
+        loginUserInp.value = u;
+        authSuccess.textContent = "Account created for @" + u + ". Sign in now!";
+        authSuccess.style.display = "block";
+      }
+
       doLoginBtn.addEventListener("click", handleLogin);
       loginPassInp.addEventListener("keydown", (e) => { if (e.key === "Enter") handleLogin(); });
+      document.getElementById("doRegisterBtn").addEventListener("click", handleRegister);
+      regPassInp.addEventListener("keydown", (e) => { if (e.key === "Enter") handleRegister(); });
       document.getElementById("continueGuestBtn").addEventListener("click", () => authGate.classList.add("hidden"));
       authActionBtn.addEventListener("click", () => {
         if (safeGet(SESSION_KEY)) applyUserSession(null);
-        else { authError.style.display = "none"; authGate.classList.remove("hidden"); }
+        else { switchAuthMode("login"); authGate.classList.remove("hidden"); }
       });
 
       adminToggle.addEventListener("click", () => {
