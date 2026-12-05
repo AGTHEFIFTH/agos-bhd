@@ -1,775 +1,703 @@
-<!DOCTYPE html>
-<html lang="en" dir="ltr" data-theme="dark">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AGO'S BLACKHOLE DOMAIN</title>
-  <style>
-    :root {
-      --bg-main: #09090d;
-      --bg-card: #12121a;
-      --bg-sidebar: #0e0e15;
-      --text-main: #f3f4f6;
-      --text-muted: #9ca3af;
-      --accent: #8b5cf6;
-      --accent-soft: rgba(139, 92, 246, 0.14);
-      --border: rgba(255, 255, 255, 0.09);
-      --danger: #ef4444;
-      --success: #10b981;
-      --bg-mobile-url: url("bg-mobile.jpg");
-      --bg-desktop-url: url("bg-desktop.jpg");
-      --bg-image: var(--bg-mobile-url);
-      --bg-overlay: rgba(9, 9, 13, 0.52);
-      --card-alpha: 72%;
-      --section-alpha: 34%;
-      --radius-card: 14px;
-    }
-        [data-theme="light"] {
-      --bg-main: #f6f7fb;
-      --bg-card: #ffffff;
-      --bg-sidebar: #eef0f6;
-      --text-main: #111827;
-      --text-muted: #4b5563;
-      --accent: #6d28d9;
-      --accent-soft: rgba(109, 40, 217, 0.1);
-      --border: rgba(17, 24, 39, 0.1);
-      --bg-overlay: rgba(246, 247, 251, 0.58);
-    }
-    @media (min-width: 901px) {
-      :root { --bg-image: var(--bg-desktop-url); }
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
-    body {
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background-color: var(--bg-main);
-      background-image: linear-gradient(var(--bg-overlay), var(--bg-overlay)), var(--bg-image);
-      background-size: cover; background-position: center top; background-attachment: fixed;
-      color: var(--text-main); line-height: 1.6;
-      transition: background-color 0.25s ease, color 0.25s ease;
-    }
-    .auth-gate {
-      position: fixed; inset: 0; z-index: 200;
-      background: radial-gradient(circle at top, var(--accent-soft), var(--bg-main) 65%);
-      backdrop-filter: blur(14px); display: flex; align-items: center; justify-content: center; padding: 18px;
-    }
-    .auth-gate.hidden { display: none !important; }
-    .auth-box {
-      background-color: color-mix(in srgb, var(--bg-card) 92%, transparent); border: 1px solid var(--border);
-      border-radius: 20px; padding: 28px 24px; width: min(100%, 410px); box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
-    }
-    .auth-badge {
-      display: inline-block; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em;
-      text-transform: uppercase; color: var(--accent); background-color: var(--accent-soft);
-      padding: 4px 10px; border-radius: 999px; margin-bottom: 10px;
-    }
-    .auth-box h2 { font-size: 1.35rem; margin-bottom: 6px; }
-    .auth-box p.auth-sub { color: var(--text-muted); font-size: 0.86rem; margin-bottom: 18px; }
-    .auth-error { color: var(--danger); font-size: 0.82rem; font-weight: 600; margin-bottom: 10px; display: none; }
-    .auth-success { color: var(--success); font-size: 0.82rem; font-weight: 600; margin-bottom: 10px; display: none; }
-    .auth-submit {
-      width: 100%; background-color: var(--accent); color: #fff; border: none;
-      padding: 12px; border-radius: 10px; font-size: 0.95rem; font-weight: 700; cursor: pointer; margin-top: 4px;
-    }
-    .auth-switch-btn {
-      width: 100%; background-color: var(--accent-soft); color: var(--accent);
-      border: 1px solid var(--border); padding: 10px; border-radius: 10px; font-size: 0.86rem; font-weight: 700; cursor: pointer; margin-top: 8px;
-    }
-    .auth-divider { text-align: center; margin: 14px 0; font-size: 0.78rem; color: var(--text-muted); }
-    .guest-btn {
-      width: 100%; background-color: transparent; color: var(--text-main);
-      border: 1px solid var(--border); padding: 10px; border-radius: 10px; font-size: 0.88rem; font-weight: 600; cursor: pointer;
-    }
-    .cache-fix-btn {
-      width: 100%; background-color: transparent; color: var(--text-muted);
-      border: none; padding: 6px; font-size: 0.76rem; text-decoration: underline; cursor: pointer; margin-top: 8px;
-    }
-    header {
-      position: sticky; top: 0; z-index: 50; backdrop-filter: blur(14px);
-      background-color: color-mix(in srgb, var(--bg-main) 78%, transparent);
-      border-bottom: 1px solid var(--border); padding: 12px 18px;
-      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
-    }
-    .brand { font-weight: 800; letter-spacing: 0.06em; font-size: 0.96rem; cursor: pointer; }
-    .brand span { color: var(--accent); }
-    .header-collapsible { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; flex: 1; }
-    nav { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    nav a {
-      text-decoration: none; color: var(--text-muted); font-size: 0.8rem;
-      font-weight: 600; padding: 5px 9px; border-radius: 8px; transition: 0.2s ease;
-    }
-    nav a:hover { color: var(--text-main); background-color: var(--accent-soft); }
-    header.is-compact .header-collapsible { display: none; }
-    header.is-compact { padding: 8px 16px; }
-    .header-actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
-    .user-pill {
-      display: none; align-items: center; gap: 6px; font-size: 0.78rem; font-weight: 700;
-      padding: 5px 10px; border-radius: 999px; background-color: var(--accent-soft); color: var(--accent); border: 1px solid var(--border);
-    }
-    .user-pill.visible { display: inline-flex; }
-    .theme-btn, .admin-btn, .auth-header-btn, .top-expand-btn {
-      border: 1px solid var(--border); background-color: color-mix(in srgb, var(--bg-card) 82%, transparent);
-      backdrop-filter: blur(8px); color: var(--text-main); padding: 6px 11px; border-radius: 10px; font-size: 0.82rem; font-weight: 600; cursor: pointer;
-    }
-    .top-expand-btn { display: none; background-color: var(--accent-soft); color: var(--accent); }
-    header.is-compact .top-expand-btn { display: inline-flex; align-items: center; gap: 4px; }
-    .admin-btn.active { background-color: var(--accent); color: #fff; border-color: var(--accent); }
-    .layout { display: grid; grid-template-columns: 245px 1fr 260px; min-height: calc(100vh - 64px); align-items: start; }
-    aside.profile-rail {
-      background-color: color-mix(in srgb, var(--bg-sidebar) 76%, transparent); backdrop-filter: blur(10px);
-      border-right: 1px solid var(--border); padding: 20px 16px; position: sticky; top: 64px; min-height: calc(100vh - 64px);
-    }
-    .profile-card {
-      background-color: color-mix(in srgb, var(--bg-card) var(--card-alpha), transparent);
-      border: 1px solid var(--border); border-radius: var(--radius-card); padding: 14px; margin-bottom: 14px;
-    }
-    .profile-avatar {
-      width: 42px; height: 42px; border-radius: 12px; background-color: var(--accent-soft);
-      color: var(--accent); display: flex; align-items: center; justify-content: center;
-      font-weight: 800; font-size: 1rem; margin-bottom: 10px; border: 1px solid var(--border);
-    }
-    .profile-name { font-size: 0.98rem; font-weight: 800; color: var(--text-main); }
-    .profile-handle { font-size: 0.78rem; color: var(--accent); font-weight: 600; margin-bottom: 6px; }
-    .profile-role {
-      display: inline-block; font-size: 0.7rem; font-weight: 700; padding: 2px 8px;
-      border-radius: 999px; background-color: var(--accent-soft); color: var(--text-muted);
-    }
-    .profile-slot {
-      background-color: color-mix(in srgb, var(--bg-card) 52%, transparent);
-      border: 1px dashed var(--border); border-radius: 11px; padding: 11px; margin-bottom: 10px; font-size: 0.8rem; color: var(--text-muted);
-    }
-    .profile-slot strong { display: block; color: var(--text-main); font-size: 0.82rem; margin-bottom: 2px; }
-    main { padding: 28px 22px 88px; max-width: 1060px; width: 100%; margin: 0 auto; }
-    .hero {
-      background: linear-gradient(135deg, color-mix(in srgb, var(--bg-card) 76%, transparent), color-mix(in srgb, var(--bg-card) 48%, transparent));
-      backdrop-filter: blur(8px); border: 1px solid var(--border); border-radius: var(--radius-card); padding: 26px; margin-bottom: 32px;
-    }
-    .hero h1 { font-size: clamp(1.55rem, 3.4vw, 2.3rem); margin-bottom: 8px; }
-    .hero p { color: var(--text-muted); max-width: 680px; }
-    section {
-      margin-bottom: 36px; scroll-margin-top: 84px;
-      background-color: color-mix(in srgb, var(--bg-card) var(--section-alpha), transparent);
-      backdrop-filter: blur(4px); border: 1px solid var(--border); border-radius: var(--radius-card); padding: 20px;
-    }
-    .section-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
-    .section-title { font-size: 1.22rem; font-weight: 700; padding-left: 12px; border-left: 4px solid var(--accent); }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(225px, 1fr)); gap: 16px; }
-    .card {
-      background-color: color-mix(in srgb, var(--bg-card) var(--card-alpha), transparent); backdrop-filter: blur(8px);
-      border: 1px solid var(--border); border-radius: var(--radius-card); padding: 18px; position: relative; display: flex; flex-direction: column; justify-content: space-between;
-    }
-    .card img.card-img { width: 100%; height: 160px; object-fit: cover; border-radius: 10px; margin-bottom: 12px; }
-    .card h3 { font-size: 1rem; margin-bottom: 6px; }
-    .card p { color: var(--text-muted); font-size: 0.9rem; }
-    .card-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
-    .tag { display: inline-block; font-size: 0.75rem; padding: 3px 9px; border-radius: 999px; background-color: var(--accent-soft); color: var(--accent); font-weight: 600; }
-    .card-link { font-size: 0.8rem; color: var(--accent); text-decoration: none; font-weight: 600; }
-    .admin-only { display: none !important; }
-    body.is-admin .admin-only { display: inline-flex !important; }
-    body.is-admin .admin-bar.admin-only { display: flex !important; }
-    .add-card-btn { background-color: var(--accent); color: #fff; border: none; padding: 6px 12px; border-radius: 8px; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
-    .card-admin-tools {
-      position: absolute; top: 10px; right: 10px; gap: 6px;
-      background: color-mix(in srgb, var(--bg-main) 88%, transparent); padding: 4px; border-radius: 8px; border: 1px solid var(--border);
-    }
-    .mini-btn { border: none; border-radius: 6px; padding: 4px 8px; font-size: 0.72rem; font-weight: 600; cursor: pointer; color: #fff; }
-    .mini-edit { background-color: var(--accent); }
-    .mini-del { background-color: var(--danger); }
-    .admin-bar {
-      position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 90;
-      background-color: color-mix(in srgb, var(--bg-card) 92%, transparent); backdrop-filter: blur(12px);
-      border: 1px solid var(--accent); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
-      padding: 10px 16px; border-radius: 14px; align-items: center; gap: 10px; flex-wrap: wrap; width: min(94vw, 780px); justify-content: space-between;
-    }
-    .admin-bar-info { font-size: 0.8rem; color: var(--text-muted); }
-    .admin-bar-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-    .bg-settings-btn, .panel-btn {
-      background-color: var(--accent); color: #fff; border: none; padding: 7px 12px; border-radius: 8px; font-size: 0.8rem; font-weight: 700; cursor: pointer;
-    }
-    .export-btn { background-color: var(--success); color: #fff; border: none; padding: 7px 12px; border-radius: 8px; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
-    .reset-btn { background-color: transparent; color: var(--text-muted); border: 1px solid var(--border); padding: 7px 11px; border-radius: 8px; font-size: 0.8rem; cursor: pointer; }
-    .modal-backdrop {
-      display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72);
-      z-index: 100; align-items: center; justify-content: center; padding: 16px; overflow-y: auto;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal { background-color: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 22px; width: min(100%, 480px); max-height: 88vh; overflow-y: auto; }
-    .modal h3 { margin-bottom: 14px; font-size: 1.1rem; }
-    .field { margin-bottom: 12px; }
-    .field label { display: block; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 4px; }
-    .field input, .field textarea {
-      width: 100%; background-color: var(--bg-main); color: var(--text-main);
-      border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px; font-family: inherit; font-size: 0.9rem;
-    }
-    .field input[type="color"] { height: 38px; padding: 3px; cursor: pointer; }
-    .input-row { display: flex; gap: 8px; align-items: center; }
-    .input-row input { flex: 1; }
-    .pick-btn {
-      border: 1px solid var(--border); background-color: var(--accent-soft); color: var(--accent);
-      padding: 9px 11px; border-radius: 8px; font-size: 0.78rem; font-weight: 700; cursor: pointer; white-space: nowrap;
-    }
-    .field input[type="range"] { padding: 4px 0; cursor: pointer; }
-    .field textarea { min-height: 80px; resize: vertical; }
-    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
-    .acc-list-item {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 8px 10px; border-radius: 10px; background-color: var(--bg-main); border: 1px solid var(--border); margin-bottom: 8px; font-size: 0.82rem;
-    }
-    aside.side-line {
-      background-color: color-mix(in srgb, var(--bg-sidebar) 72%, transparent); backdrop-filter: blur(8px);
-      border-left: 1px solid var(--border); padding: 22px 16px; position: sticky; top: 64px; min-height: calc(100vh - 64px);
-    }
-    .side-title {
-      font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.08em;
-      color: var(--accent); font-weight: 700; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center;
-    }
-    .side-slot {
-      background-color: color-mix(in srgb, var(--bg-card) 58%, transparent);
-      border: 1px dashed var(--border); border-radius: 12px; padding: 14px; margin-bottom: 14px; font-size: 0.85rem; color: var(--text-muted); position: relative;
-    }
-    .side-slot strong { display: block; color: var(--text-main); margin-bottom: 4px; font-size: 0.88rem; }
-    footer {
-      background-color: color-mix(in srgb, var(--bg-main) 76%, transparent); backdrop-filter: blur(8px);
-      border-top: 1px solid var(--border); text-align: center; padding: 20px; color: var(--text-muted); font-size: 0.85rem;
-    }
-    @media (max-width: 980px) {
-      .layout { grid-template-columns: 1fr; }
-      aside.profile-rail { position: static; min-height: auto; border-right: none; border-bottom: 1px solid var(--border); }
-      aside.side-line { position: static; min-height: auto; border-left: none; border-top: 1px solid var(--border); }
-    }
-  </style>
-</head>
-<body>
-  <div class="auth-gate" id="authGate">
-    <div class="auth-box">
-      <span class="auth-badge">AGO'S BLACKHOLE DOMAIN</span>
-      <h2 id="authHeading">Welcome Back</h2>
-      <p class="auth-sub" id="authSubText">Sign in with your domain account to unlock live editing, or continue as a guest.</p>
-      <div id="loginBox">
-        <div class="field"><label for="loginUser">Username</label><input id="loginUser" type="text" placeholder="e.g., AGO" autocomplete="username" /></div>
-        <div class="field"><label for="loginPass">Password / PIN</label><input id="loginPass" type="password" placeholder="••••••••" autocomplete="current-password" /></div>
-        <div class="auth-error" id="authError">Invalid username or password.</div>
-        <div class="auth-success" id="authSuccess"></div>
-        <button class="auth-submit" id="doLoginBtn" type="button">Sign In</button>
-        <button class="auth-switch-btn" id="showRegisterBtn" type="button">Create New Account</button>
-      </div>
-      <div id="registerBox" style="display:none;">
-        <div class="field"><label for="regUser">Choose Username</label><input id="regUser" type="text" placeholder="e.g., nova" autocomplete="off" /></div>
-        <div class="field"><label for="regDisplay">Display Name (optional)</label><input id="regDisplay" type="text" placeholder="e.g., Nova" /></div>
-        <div class="field"><label for="regPass">Choose Password / PIN</label><input id="regPass" type="password" placeholder="At least 4 characters" autocomplete="new-password" /></div>
-        <div class="auth-error" id="regError"></div>
-        <button class="auth-submit" id="doRegisterBtn" type="button">Create Account</button>
-        <button class="auth-switch-btn" id="showLoginBtn" type="button">Back to Sign In</button>
-      </div>
-      <div class="auth-divider">or</div>
-      <button class="guest-btn" id="continueGuestBtn" type="button">Continue as Guest</button>
-      <button class="cache-fix-btn" id="clearCacheFixBtn" type="button">Clear Old Cache & Reload</button>
-    </div>
-  </div>
+const STORAGE_KEY = "site_custom_state_v1";
+const SESSION_KEY = "ag_site_active_user_v1";
+const BG_KEY = "ag_site_bg_config_v1";
+const CUSTOM_USERS_KEY = "ag_site_custom_users_v1";
+const DEFAULT_BG = {
+    mobile: "bg-mobile.jpg",
+    desktop: "bg-desktop.jpg",
+    accent: "#8b5cf6",
+    radius: 14,
+    cardAlpha: 0.72,
+    sectionAlpha: 0.55
+};
 
-  <header id="mainHeader">
-    <div class="brand" id="brandBtn">AGO'S <span>BLACKHOLE</span> DOMAIN</div>
-    <button class="top-expand-btn" id="expandHeaderBtn" type="button">⬆️ Top & Menu</button>
-    <div class="header-collapsible" id="headerCollapsible">
-      <nav>
-        <a href="#novels-art">NOVELS ART</a>
-        <a href="#fan-arts">FAN ARTS</a>
-        <a href="#news">NEWS OF OUR PLATFORMS</a>
-        <a href="#support-us">SUPPORT US</a>
-        <a href="#team-improvements">OUR TEAM WORK IMPROVEMENTS</a>
-      </nav>
-      <div class="header-actions">
-        <span class="user-pill" id="userBadge">👤 Guest</span>
-        <button class="admin-btn admin-only" id="adminToggle" type="button">✅ Editing ON</button>
-        <button class="auth-header-btn" id="authActionBtn" type="button">Sign In</button>
-        <button class="theme-btn" id="themeToggle" type="button">☀️ Light Mode</button>
-      </div>
-    </div>
-  </header>
+const mainHeader = document.getElementById("mainHeader");
+const expandHeaderBtn = document.getElementById("expandHeaderBtn");
+const toggleBtn = document.getElementById("toggleBtn");
+const adminToggle = document.getElementById("adminToggle");
+const authGate = document.getElementById("authGate");
+const authSwitchBtn = document.getElementById("authSwitchBtn");
+const authActionBtn = document.getElementById("authActionBtn");
+const authHeading = document.getElementById("authHeading");
+const authSubText = document.getElementById("authSubText");
+const loginBox = document.getElementById("loginBox");
+const registerBox = document.getElementById("registerBox");
 
-  <div class="layout">
-    <aside class="profile-rail" aria-label="Account profile sidebar">
-      <div class="profile-card">
-        <div class="profile-avatar" id="profAvatar">G</div>
-        <div class="profile-name" id="profDisplayName">Guest</div>
-        <div class="profile-handle" id="profUsername">@guest</div>
-        <span class="profile-role" id="profRole">Visitor</span>
-      </div>
-      <div class="profile-slot"><strong>Profile Slot 01</strong><span>Future space for bio, status, or badges.</span></div>
-      <div class="profile-slot"><strong>Profile Slot 02</strong><span>Future space for favorites or activity notes.</span></div>
-    </aside>
+const loginUserInp = document.getElementById("loginUserInp");
+const loginPassInp = document.getElementById("loginPassInp");
+const doLoginBtn = document.getElementById("doLoginBtn");
+const authError = document.getElementById("authError");
+const authSuccess = document.getElementById("authSuccess");
+const regUserInp = document.getElementById("regUserInp");
+const regPassInp = document.getElementById("regPassInp");
+const regDisplayInp = document.getElementById("regDisplayInp");
+const doRegisterBtn = document.getElementById("doRegisterBtn");
+const regError = document.getElementById("regError");
+const continueGuestBtn = document.getElementById("continueGuestBtn");
+const userBadge = document.getElementById("userBadge");
+const modal = document.getElementById("editorModal");
+const form = document.getElementById("editorForm");
+const controlPanelModal = document.getElementById("controlPanelModal");
+const cardRadiusRange = document.getElementById("cardRadiusRange");
+const cardAlphaRange = document.getElementById("cardAlphaRange");
+const sectionAlphaRange = document.getElementById("sectionAlphaRange");
+const cardRadiusVal = document.getElementById("cardRadiusVal");
+const cardAlphaVal = document.getElementById("cardAlphaVal");
+const sectionAlphaVal = document.getElementById("sectionAlphaVal");
+const bgMobileInp = document.getElementById("bgMobileInp");
+const bgDesktopInp = document.getElementById("bgDesktopInp");
+const accentColorInp = document.getElementById("accentColorInp");
+const galleryPickerInput = document.getElementById("galleryPickerInput");
+const localAccountsList = document.getElementById("localAccountsList");
 
-    <main>
-      <div class="hero" id="heroSection">
-        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
-          <h1 id="heroTitle">AGO'S BLACKHOLE DOMAIN</h1>
-          <button class="mini-btn mini-edit admin-only" id="editHeroBtn" type="button">Edit Intro</button>
-        </div>
-        <p id="heroDesc">Experimental hub for our original novels, character and scene art, fan creations, platform updates, community support, and team workflow improvements.</p>
-      </div>
+function safeGet(k) {
+    try { return localStorage.getItem(k); } catch { return null; }
+}
+function safeSet(k, v) {
+    try { localStorage.setItem(k, v); } catch {}
+}
+function safeRemove(k) {
+    try { localStorage.removeItem(k); } catch {}
+}
 
-      <section id="novels-art">
-        <div class="section-header"><h2 class="section-title">NOVELS ART</h2><button class="add-card-btn admin-only" data-section="novels-art" type="button">+ Add Card</button></div>
-        <div class="grid" id="grid-novels-art">
-          <div class="card"><div><h3>Novel Title — Chapter 01 Art</h3><p>Placeholder for cover art, chapter illustrations, and story teasers.</p></div><div class="card-footer"><span class="tag">Draft / Coming Soon</span></div></div>
-          <div class="card"><div><h3>Character & World Concept</h3><p>Placeholder for key character sheets, lore visuals, and atmosphere studies.</p></div><div class="card-footer"><span class="tag">Novels Archive</span></div></div>
-        </div>
-      </section>
-
-      <section id="fan-arts">
-        <div class="section-header"><h2 class="section-title">FAN ARTS</h2><button class="add-card-btn admin-only" data-section="fan-arts" type="button">+ Add Card</button></div>
-        <div class="grid" id="grid-fan-arts">
-          <div class="card"><div><h3>Community Showcase #01</h3><p>Placeholder for fan illustrations submitted by supporters and readers.</p></div><div class="card-footer"><span class="tag">Fan Spotlight</span></div></div>
-          <div class="card"><div><h3>Submit Your Fan Art</h3><p>Future spot for submission rules, credits, and featured gallery pieces.</p></div><div class="card-footer"><span class="tag">Open Soon</span></div></div>
-        </div>
-      </section>
-
-      <section id="news">
-        <div class="section-header"><h2 class="section-title">NEWS OF OUR PLATFORMS</h2><button class="add-card-btn admin-only" data-section="news" type="button">+ Add Card</button></div>
-        <div class="grid" id="grid-news">
-          <div class="card"><div><h3>Channel & Social Updates</h3><p>Placeholder for new releases, announcements, and links across our platforms.</p></div><div class="card-footer"><span class="tag">Announcement</span></div></div>
-          <div class="card"><div><h3>Milestone & Release Log</h3><p>Track upcoming chapters, art drops, and studio updates in one place.</p></div><div class="card-footer"><span class="tag">Updates</span></div></div>
-        </div>
-      </section>
-
-      <section id="support-us">
-        <div class="section-header"><h2 class="section-title">SUPPORT US</h2><button class="add-card-btn admin-only" data-section="support-us" type="button">+ Add Card</button></div>
-        <div class="grid" id="grid-support-us">
-          <div class="card"><div><h3>How to Support</h3><p>Placeholder for ways to support the project—sharing, feedback, or future perks.</p></div><div class="card-footer"><span class="tag">Community</span></div></div>
-          <div class="card"><div><h3>Supporter Credits</h3><p>Reserved space for thanking early supporters and contributors.</p></div><div class="card-footer"><span class="tag">Future Slot</span></div></div>
-        </div>
-      </section>
-
-      <section id="team-improvements">
-        <div class="section-header"><h2 class="section-title">OUR TEAM WORK IMPROVEMENTS</h2><button class="add-card-btn admin-only" data-section="team-improvements" type="button">+ Add Card</button></div>
-        <div class="grid" id="grid-team-improvements">
-          <div class="card"><div><h3>Pipeline & Workflow Notes</h3><p>Placeholder for how the team improves speed, quality, and coordination.</p></div><div class="card-footer"><span class="tag">Internal Log</span></div></div>
-          <div class="card"><div><h3>Upcoming Upgrades</h3><p>Track tools, art standards, and writing/production improvements.</p></div><div class="card-footer"><span class="tag">In Progress</span></div></div>
-        </div>
-      </section>
-    </main>
-
-    <aside class="side-line" aria-label="Future additions sidebar">
-      <div class="side-title"><span>Side Line // Future Slots</span><button class="add-card-btn admin-only" id="addSideSlotBtn" type="button">+ Slot</button></div>
-      <div id="sideSlotsContainer">
-        <div class="side-slot"><strong>Slot 01 — Quick Links</strong><span>Reserved for future quick-jump links, pinned updates, or social badges.</span></div>
-        <div class="side-slot"><strong>Slot 02 — Live Status</strong><span>Reserved for current chapter/art progress or active event status.</span></div>
-        <div class="side-slot"><strong>Slot 03 — Extra Widgets</strong><span>Reserved for future tools we add as the domain evolves.</span></div>
-      </div>
-    </aside>
-  </div>
-  <input id="galleryPickerInput" type="file" accept="image/*" style="display:none;" />
-
-  <div class="admin-bar admin-only" id="adminBar">
-    <span class="admin-bar-info" id="adminBarText">Signed in — Changes save locally until copied to GitHub.</span>
-    <div class="admin-bar-actions">
-      <button class="panel-btn" id="openControlPanelBtn" type="button">⚙️ Control & Backup</button>
-      <button class="bg-settings-btn" id="openBgModalBtn" type="button">🎨 BG & Design</button>
-      <button class="export-btn" id="copyHtmlBtn" type="button">📋 Copy HTML</button>
-      <button class="reset-btn" id="resetLocalBtn" type="button">Reset</button>
-    </div>
-  </div>
-
-  <div class="modal-backdrop" id="controlPanelModal">
-    <div class="modal">
-      <h3>Simple Control & Settings Backup</h3>
-      <div class="field"><label>Local Accounts</label><div id="localAccountsList"></div></div>
-      <div class="field">
-        <label for="backupJsonArea">Export / Import Settings & Draft (JSON)</label>
-        <textarea id="backupJsonArea" placeholder="Paste exported JSON here to import..."></textarea>
-        <div class="modal-actions" style="margin-top:8px;">
-          <button class="export-btn" id="exportSettingsBtn" type="button">📤 Export & Copy</button>
-          <button class="panel-btn" id="importSettingsBtn" type="button">📥 Import JSON</button>
-        </div>
-      </div>
-      <div class="modal-actions"><button class="theme-btn" id="closeControlPanelBtn" type="button">Close</button></div>
-    </div>
-  </div>
-
-  <div class="modal-backdrop" id="editorModal">
-    <div class="modal">
-      <h3 id="modalTitle">Add New Item</h3>
-      <form id="editorForm">
-        <div class="field"><label for="inpTitle">Title</label><input id="inpTitle" type="text" required /></div>
-        <div class="field"><label for="inpDesc">Description</label><textarea id="inpDesc" required></textarea></div>
-        <div class="field" id="fieldTag"><label for="inpTag">Tag / Badge</label><input id="inpTag" type="text" /></div>
-        <div class="field" id="fieldImg">
-          <label for="inpImg">Image URL (or pick from Gallery for preview)</label>
-          <div class="input-row">
-            <input id="inpImg" type="text" placeholder="https://... or gallery preview" />
-            <button class="pick-btn" id="pickCardImgBtn" type="button">📁 Gallery</button>
-          </div>
-        </div>
-        <div class="field" id="fieldLink"><label for="inpLink">Link URL</label><input id="inpLink" type="url" /></div>
-        <div class="modal-actions">
-          <button class="theme-btn" id="cancelModalBtn" type="button">Cancel</button>
-          <button class="add-card-btn" type="submit">Save</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <div class="modal-backdrop" id="bgModal">
-    <div class="modal">
-      <h3>Background & Full Design Customizer</h3>
-      <div class="field">
-        <label for="bgMobileInp">Mobile Vertical Background</label>
-        <div class="input-row"><input id="bgMobileInp" type="text" placeholder="bg-mobile.jpg or https://..." /><button class="pick-btn" id="pickMobileBgBtn" type="button">📁 Gallery</button></div>
-      </div>
-      <div class="field">
-        <label for="bgDesktopInp">Desktop Horizontal Background</label>
-        <div class="input-row"><input id="bgDesktopInp" type="text" placeholder="bg-desktop.jpg or https://..." /><button class="pick-btn" id="pickDesktopBgBtn" type="button">📁 Gallery</button></div>
-      </div>
-      <div class="field"><label for="accentColorInp">Accent Color</label><input id="accentColorInp" type="color" value="#8b5cf6" /></div>
-      <div class="field"><label for="cardRadiusRange">Card Corners (<span id="cardRadiusVal">14</span>px)</label><input id="cardRadiusRange" type="range" min="4" max="28" value="14" /></div>
-      <div class="field"><label for="cardAlphaRange">Card Opacity (<span id="cardAlphaVal">72</span>%)</label><input id="cardAlphaRange" type="range" min="20" max="95" value="72" /></div>
-      <div class="field"><label for="sectionAlphaRange">Section Box Opacity (<span id="sectionAlphaVal">34</span>%)</label><input id="sectionAlphaRange" type="range" min="0" max="80" value="34" /></div>
-      <div class="modal-actions">
-        <button class="reset-btn" id="resetBgBtn" type="button">Default Design</button>
-        <button class="theme-btn" id="closeBgModalBtn" type="button">Close</button>
-        <button class="add-card-btn" id="saveBgBtn" type="button">Apply Design</button>
-      </div>
-    </div>
-  </div>
-
-  <footer>AGO'S BLACKHOLE DOMAIN — Build v0.7 (Profile Rail, Compact Top Bar, Control & Full Design)</footer>
-
-    <script>
-    (function () {
-      const BASE_ACCOUNTS = {
-        "ago": { pass: "agos2026", displayName: "AGO", role: "Owner" },
-        "team": { pass: "team2026", displayName: "Team Member", role: "Editor" }
-      };
-      const STORAGE_KEY = "agos_bhd_live_draft_v1";
-      const SESSION_KEY = "agos_bhd_active_user_v1";
-      const BG_KEY = "agos_bhd_bg_config_v1";
-      const CUSTOM_USERS_KEY = "agos_bhd_custom_accounts_v1";
-      const DEFAULT_BG = { mobile: "bg-mobile.jpg", desktop: "bg-desktop.jpg", cardAlpha: 72, sectionAlpha: 34, accent: "#8b5cf6", radius: 14 };
-
-      const htmlEl = document.documentElement;
-      const mainHeader = document.getElementById("mainHeader");
-      const expandHeaderBtn = document.getElementById("expandHeaderBtn");
-      const toggleBtn = document.getElementById("themeToggle");
-      const authGate = document.getElementById("authGate");
-      const authHeading = document.getElementById("authHeading");
-      const authSubText = document.getElementById("authSubText");
-      const loginBox = document.getElementById("loginBox");
-      const registerBox = document.getElementById("registerBox");
-      const loginUserInp = document.getElementById("loginUser");
-      const loginPassInp = document.getElementById("loginPass");
-      const doLoginBtn = document.getElementById("doLoginBtn");
-      const authError = document.getElementById("authError");
-      const authSuccess = document.getElementById("authSuccess");
-      const regUserInp = document.getElementById("regUser");
-      const regDisplayInp = document.getElementById("regDisplay");
-      const regPassInp = document.getElementById("regPass");
-      const regError = document.getElementById("regError");
-      const userBadge = document.getElementById("userBadge");
-      const authActionBtn = document.getElementById("authActionBtn");
-      const adminToggle = document.getElementById("adminToggle");
-      const modal = document.getElementById("editorModal");
-      const form = document.getElementById("editorForm");
-      const bgModal = document.getElementById("bgModal");
-      const controlPanelModal = document.getElementById("controlPanelModal");
-      const galleryPickerInput = document.getElementById("galleryPickerInput");
-      let editContext = null, galleryTargetInputId = null, forceExpanded = false;
-
-      function safeGet(k) { try { return localStorage.getItem(k); } catch { return null; } }
-      function safeSet(k, v) { try { localStorage.setItem(k, v); } catch {} }
-      function safeRemove(k) { try { localStorage.removeItem(k); } catch {} }
-
-      window.addEventListener("scroll", () => {
-        if (window.scrollY < 40) { forceExpanded = false; mainHeader.classList.remove("is-compact"); }
-        else if (!forceExpanded && window.scrollY > 110) mainHeader.classList.add("is-compact");
-      });
-      function expandTopBarAndScroll() { forceExpanded = true; mainHeader.classList.remove("is-compact"); window.scrollTo({ top: 0, behavior: "smooth" }); }
-      expandHeaderBtn.addEventListener("click", expandTopBarAndScroll);
-      document.getElementById("brandBtn").addEventListener("click", () => { if (mainHeader.classList.contains("is-compact")) expandTopBarAndScroll(); });
-
-      function updateProfileCard(userObj) {
-        const displayName = userObj ? userObj.displayName : "Guest";
-        const username = userObj ? userObj.username : "guest";
-        const role = userObj ? userObj.role : "Visitor";
-        document.getElementById("profDisplayName").textContent = displayName;
-        document.getElementById("profUsername").textContent = "@" + username;
-        document.getElementById("profRole").textContent = role;
-        document.getElementById("profAvatar").textContent = (displayName || "G").charAt(0).toUpperCase();
-      }
-
-      function getCustomAccounts() {
-        try { const c = JSON.parse(safeGet(CUSTOM_USERS_KEY) || "{}"); return c && typeof c === "object" ? c : {}; } catch { return {}; }
-      }
-      function getAllAccounts() { return { ...BASE_ACCOUNTS, ...getCustomAccounts() }; }
-      function saveCustomAccount(u, obj) { const c = getCustomAccounts(); c[u] = obj; safeSet(CUSTOM_USERS_KEY, JSON.stringify(c)); }
-      function deleteCustomAccount(u) { const c = getCustomAccounts(); delete c[u]; safeSet(CUSTOM_USERS_KEY, JSON.stringify(c)); renderAccountsList(); }
-
-      function renderAccountsList() {
-        const box = document.getElementById("localAccountsList");
-        if (!box) return;
-        const custom = getCustomAccounts(), keys = Object.keys(custom);
-        if (!keys.length) { box.innerHTML = '<div style="font-size:0.8rem;color:var(--text-muted);">No custom local accounts created yet.</div>'; return; }
-        box.innerHTML = keys.map((u) => `<div class="acc-list-item"><div><strong>${escHTML(custom[u].displayName)}</strong> <span style="color:var(--accent);">@${escHTML(u)}</span></div><button type="button" class="mini-btn mini-del" data-del-user="${escAttr(u)}">Delete</button></div>`).join("");
-        box.querySelectorAll("[data-del-user]").forEach((btn) => { btn.onclick = () => { if (confirm("Delete account @" + btn.dataset.delUser + "?")) deleteCustomAccount(btn.dataset.delUser); }; });
-      }
-
-           function switchAuthMode(mode) {
-        authError.style.display = authSuccess.style.display = regError.style.display = "none";
-        const reg = mode === "register";
-        loginBox.style.display = reg ? "none" : "block";
-        registerBox.style.display = reg ? "block" : "none";
-        authHeading.textContent = reg ? "Create Account" : "Welcome Back";
-        authSubText.textContent = reg ? "Register a local member account on this browser." : "Sign in with your domain account to unlock live editing, or continue as a guest.";
-      }
-      document.getElementById("showRegisterBtn").addEventListener("click", () => switchAuthMode("register"));
-      document.getElementById("showLoginBtn").addEventListener("click", () => switchAuthMode("login"));
-
-      function getBgConfig() {
-        try { return { ...DEFAULT_BG, ...(JSON.parse(safeGet(BG_KEY) || "null") || {}) }; } catch { return { ...DEFAULT_BG }; }
-      }
-      function applyBgConfig(cfg) {
-        const mUrl = (cfg.mobile || DEFAULT_BG.mobile).trim().replace(/"/g, "");
-        const dUrl = (cfg.desktop || DEFAULT_BG.desktop).trim().replace(/"/g, "");
-        const accent = /^#[0-9a-fA-F]{6}$/.test(cfg.accent || "") ? cfg.accent : DEFAULT_BG.accent;
-        const radius = Number(cfg.radius ?? DEFAULT_BG.radius);
-        htmlEl.style.setProperty("--bg-mobile-url", `url("${mUrl}")`);
-        htmlEl.style.setProperty("--bg-desktop-url", `url("${dUrl}")`);
-        htmlEl.style.setProperty("--card-alpha", `${cfg.cardAlpha}%`);
-        htmlEl.style.setProperty("--section-alpha", `${cfg.sectionAlpha}%`);
-        htmlEl.style.setProperty("--accent", accent);
-        htmlEl.style.setProperty("--radius-card", `${radius}px`);
-      }
-      applyBgConfig(getBgConfig());
-
-      const savedDraft = safeGet(STORAGE_KEY);
-      if (savedDraft) document.querySelector(".layout").innerHTML = savedDraft;
-
-      function updateThemeBtn() { toggleBtn.textContent = htmlEl.getAttribute("data-theme") === "dark" ? "☀️ Light Mode" : "🌙 Dark Mode"; }
-      toggleBtn.addEventListener("click", () => { htmlEl.setAttribute("data-theme", htmlEl.getAttribute("data-theme") === "dark" ? "light" : "dark"); updateThemeBtn(); });
-      updateThemeBtn();
-
-      function applyUserSession(userObj) {
-        updateProfileCard(userObj);
-        if (userObj) {
-          safeSet(SESSION_KEY, JSON.stringify(userObj));
-          userBadge.textContent = "👤 " + userObj.displayName;
-          userBadge.classList.add("visible");
-          authActionBtn.textContent = "Sign Out";
-          const canEdit = userObj.canEdit !== false;
-          document.body.classList.toggle("is-admin", canEdit);
-          adminToggle.classList.toggle("active", canEdit);
-          adminToggle.textContent = canEdit ? "✅ Editing ON" : "👁️ Preview Mode";
-          document.getElementById("adminBarText").textContent = "Logged in as " + userObj.displayName + " (" + userObj.role + ")";
-          if (canEdit) attachAdminControls();
-          authGate.classList.add("hidden");
-        } else {
-          safeRemove(SESSION_KEY); userBadge.classList.remove("visible"); authActionBtn.textContent = "Sign In";
-          document.body.classList.remove("is-admin"); adminToggle.classList.remove("active");
-        }
-      }
-
-      const savedSession = safeGet(SESSION_KEY);
-      if (savedSession) { try { applyUserSession(JSON.parse(savedSession)); } catch { safeRemove(SESSION_KEY); updateProfileCard(null); } }
-      else updateProfileCard(null);
-
-      function handleLogin() {
-        const u = (loginUserInp.value || "").trim().toLowerCase(), p = (loginPassInp.value || "").trim();
-        authSuccess.style.display = "none";
-        if (!u || !p) { authError.textContent = "Enter username and password."; authError.style.display = "block"; return; }
-        const acc = getAllAccounts()[u];
-        if (acc && acc.pass === p) {
-          authError.style.display = "none"; loginUserInp.value = loginPassInp.value = "";
-          applyUserSession({ username: u, displayName: acc.displayName, role: acc.role, canEdit: acc.canEdit !== false });
-        } else { authError.textContent = "Invalid username or password."; authError.style.display = "block"; }
-      }
-
-      function handleRegister() {
-        const u = (regUserInp.value || "").trim().toLowerCase(), displayRaw = (regDisplayInp.value || "").trim(), p = (regPassInp.value || "").trim();
-        if (!/^[a-z0-9_]{3,18}$/.test(u)) { regError.textContent = "Username must be 3-18 letters, numbers, or underscores."; regError.style.display = "block"; return; }
-        if (p.length < 4) { regError.textContent = "Password must be at least 4 characters."; regError.style.display = "block"; return; }
-        if (getAllAccounts()[u]) { regError.textContent = "That username is already taken."; regError.style.display = "block"; return; }
-        saveCustomAccount(u, { pass: p, displayName: displayRaw || u, role: "Member", canEdit: false });
-        regError.style.display = "none"; regUserInp.value = regDisplayInp.value = regPassInp.value = "";
-        switchAuthMode("login"); loginUserInp.value = u;
-        authSuccess.textContent = "Account created for @" + u + ". Sign in now!"; authSuccess.style.display = "block";
-      }
-
-      doLoginBtn.addEventListener("click", handleLogin);
-      loginPassInp.addEventListener("keydown", (e) => { if (e.key === "Enter") handleLogin(); });
-      document.getElementById("doRegisterBtn").addEventListener("click", handleRegister);
-      regPassInp.addEventListener("keydown", (e) => { if (e.key === "Enter") handleRegister(); });
-      document.getElementById("continueGuestBtn").addEventListener("click", () => authGate.classList.add("hidden"));
-      document.getElementById("clearCacheFixBtn").addEventListener("click", () => {
-        [STORAGE_KEY, SESSION_KEY, BG_KEY, CUSTOM_USERS_KEY].forEach(safeRemove);
-        location.reload();
-      });
-      authActionBtn.addEventListener("click", () => { if (safeGet(SESSION_KEY)) applyUserSession(null); else { switchAuthMode("login"); authGate.classList.remove("hidden"); } });
-
-      adminToggle.addEventListener("click", () => {
-        const on = document.body.classList.toggle("is-admin");
-        adminToggle.classList.toggle("active", on);
-        adminToggle.textContent = on ? "✅ Editing ON" : "👁️ Preview Mode";
-        if (on) attachAdminControls();
-      });
-
-      document.getElementById("openControlPanelBtn").addEventListener("click", () => {
-        renderAccountsList();
-        document.getElementById("backupJsonArea").value = JSON.stringify({ bg: getBgConfig(), customAccounts: getCustomAccounts(), draftHtml: safeGet(STORAGE_KEY) || null }, null, 2);
-        controlPanelModal.classList.add("open");
-      });
-      document.getElementById("closeControlPanelBtn").addEventListener("click", () => controlPanelModal.classList.remove("open"));
-      document.getElementById("exportSettingsBtn").addEventListener("click", async () => {
-        const text = document.getElementById("backupJsonArea").value.trim();
-        if (!text) return;
-        try { await navigator.clipboard.writeText(text); alert("Settings JSON copied!"); } catch { prompt("Copy settings JSON:", text); }
-      });
-      document.getElementById("importSettingsBtn").addEventListener("click", () => {
-        try {
-          const parsed = JSON.parse(document.getElementById("backupJsonArea").value.trim());
-          if (parsed.bg) { const m = { ...DEFAULT_BG, ...parsed.bg }; safeSet(BG_KEY, JSON.stringify(m)); applyBgConfig(m); }
-          if (parsed.customAccounts && typeof parsed.customAccounts === "object") safeSet(CUSTOM_USERS_KEY, JSON.stringify(parsed.customAccounts));
-          if (typeof parsed.draftHtml === "string" && parsed.draftHtml.trim()) safeSet(STORAGE_KEY, parsed.draftHtml);
-          alert("Settings imported! Reloading..."); location.reload();
-        } catch { alert("Invalid JSON format."); }
-      });
-
-           function openGalleryFor(inputId) { galleryTargetInputId = inputId; galleryPickerInput.value = ""; galleryPickerInput.click(); }
-      galleryPickerInput.addEventListener("change", (e) => {
-        const file = e.target.files && e.target.files[0];
-        if (!file || !galleryTargetInputId) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-          const targetInp = document.getElementById(galleryTargetInputId);
-          if (targetInp && typeof reader.result === "string") {
-            targetInp.value = reader.result;
-            if (galleryTargetInputId === "bgMobileInp" || galleryTargetInputId === "bgDesktopInp") {
-              applyBgConfig({ mobile: document.getElementById("bgMobileInp").value, desktop: document.getElementById("bgDesktopInp").value, cardAlpha: Number(cardAlphaRange.value), sectionAlpha: Number(sectionAlphaRange.value), accent: accentColorInp.value, radius: Number(cardRadiusRange.value) });
-            }
-          }
+function getBgConfig() {
+    try {
+        const raw = safeGet(BG_KEY);
+        if (!raw) return { ...DEFAULT_BG };
+        const parsed = JSON.parse(raw);
+        return {
+            mobile: parsed.mobile || DEFAULT_BG.mobile,
+            desktop: parsed.desktop || DEFAULT_BG.desktop,
+            accent: parsed.accent || DEFAULT_BG.accent,
+            radius: Number.isFinite(Number(parsed.radius)) ? Number(parsed.radius) : DEFAULT_BG.radius,
+            cardAlpha: Number.isFinite(Number(parsed.cardAlpha)) ? Number(parsed.cardAlpha) : DEFAULT_BG.cardAlpha,
+            sectionAlpha: Number.isFinite(Number(parsed.sectionAlpha)) ? Number(parsed.sectionAlpha) : DEFAULT_BG.sectionAlpha
         };
-        reader.readAsDataURL(file);
-      });
-      document.getElementById("pickMobileBgBtn").addEventListener("click", () => openGalleryFor("bgMobileInp"));
-      document.getElementById("pickDesktopBgBtn").addEventListener("click", () => openGalleryFor("bgDesktopInp"));
-      document.getElementById("pickCardImgBtn").addEventListener("click", () => openGalleryFor("inpImg"));
+    } catch {
+        return { ...DEFAULT_BG };
+    }
+}
 
-      const accentColorInp = document.getElementById("accentColorInp"), cardRadiusRange = document.getElementById("cardRadiusRange"), cardRadiusVal = document.getElementById("cardRadiusVal");
-      const cardAlphaRange = document.getElementById("cardAlphaRange"), sectionAlphaRange = document.getElementById("sectionAlphaRange");
-      const cardAlphaVal = document.getElementById("cardAlphaVal"), sectionAlphaVal = document.getElementById("sectionAlphaVal");
-      cardRadiusRange.addEventListener("input", () => { cardRadiusVal.textContent = cardRadiusRange.value; });
-      cardAlphaRange.addEventListener("input", () => { cardAlphaVal.textContent = cardAlphaRange.value; });
-      sectionAlphaRange.addEventListener("input", () => { sectionAlphaVal.textContent = sectionAlphaRange.value; });
+function applyBgConfig(cfg) {
+    const root = document.documentElement;
+    root.style.setProperty("--bg-mobile-url", 'url("' + escAttr(cfg.mobile) + '")');
+    root.style.setProperty("--bg-desktop-url", 'url("' + escAttr(cfg.desktop) + '")');
+    root.style.setProperty("--accent", cfg.accent);
+    root.style.setProperty("--radius-card", cfg.radius + "px");
+    root.style.setProperty("--radius-section", (cfg.radius * 2) + "px");
+    root.style.setProperty("--card-alpha", cfg.cardAlpha);
+    root.style.setProperty("--section-alpha", cfg.sectionAlpha);
+}
+
+let forceExpanded = false;
+function expandTopBarAndScroll(ev) {
+    forceExpanded = true;
+    mainHeader.classList.remove("is-compact");
+    if (ev && ev.currentTarget && ev.currentTarget.id === "expandHeaderBtn") {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+}
+
+const LIVE_ACCOUNTS = {
+    admin: { pass: "admin123", displayName: "Admin", role: "Administrator", canEdit: true },
+    member: { pass: "team2026", displayName: "Team Member", role: "Editor", canEdit: true }
+};
+
+function applyUserSession(userObj) {
+    if (!userObj) {
+        if (userBadge) userBadge.textContent = "Guest";
+        updateProfileCard(null);
+        if (authGate) authGate.classList.remove("hidden");
+        return;
+    }
+    if (userBadge) {
+        userBadge.textContent = (userObj.displayName || userObj.username || "User") + " (" + (userObj.role || "Member") + ")";
+    }
+    updateProfileCard(userObj);
+    if (authGate) authGate.classList.add("hidden");
+    if (adminToggle) {
+        adminToggle.style.display = userObj.canEdit ? "inline-flex" : "none";
+        if (!userObj.canEdit) {
+            document.body.classList.remove("is-admin");
+            adminToggle.textContent = "Preview Mode";
+        }
+    }
+}
+
+applyBgConfig(getBgConfig());
+
+function renderAccountsList() {
+    const box = localAccountsList || document.getElementById("localAccountsList");
+    if (!box) return;
+    const custom = getCustomAccounts();
+    const keys = Object.keys(custom);
+    if (!keys.length) {
+        box.innerHTML = '<div style="font-size:0.8rem;color:var(--text-muted);">No custom accounts.</div>';
+    } else {
+        box.innerHTML = keys.map((u) => (
+            '<div class="acc-list-item"><div><strong>' +
+            escHTML(custom[u].displayName || u) +
+            '</strong> <span>(@' +
+            escHTML(u) +
+            ')</span></div><button type="button" data-del-user="' +
+            escAttr(u) +
+            '">Delete account</button></div>'
+        )).join("");
+        box.querySelectorAll("[data-del-user]").forEach((btn) => {
+            btn.onclick = () => {
+                if (confirm("Delete account " + btn.dataset.delUser + "?")) {
+                    deleteCustomAccount(btn.dataset.delUser);
+                }
+            };
+        });
+    }
+}
+
+function switchAuthMode(mode) {
+    if (authError) authError.style.display = "none";
+    if (authSuccess) authSuccess.style.display = "none";
+    const reg = mode === "register";
+    if (loginBox) loginBox.style.display = reg ? "none" : "block";
+    if (registerBox) registerBox.style.display = reg ? "block" : "none";
+    if (authHeading) authHeading.textContent = reg ? "Create Account" : "Welcome Back";
+    if (authSubText) {
+        authSubText.textContent = reg
+            ? "Register a local new account on this browser."
+            : "Sign in with your domain account to unlock live editing, or continue as a guest.";
+    }
+}
+
+if (document.getElementById("showRegisterBtn")) {
+    document.getElementById("showRegisterBtn").addEventListener("click", () => switchAuthMode("register"));
+}
+if (document.getElementById("showLoginBtn")) {
+    document.getElementById("showLoginBtn").addEventListener("click", () => switchAuthMode("login"));
+}
+if (authSwitchBtn) {
+    authSwitchBtn.addEventListener("click", () => {
+        const isRegVisible = registerBox && registerBox.style.display !== "none";
+        switchAuthMode(isRegVisible ? "login" : "register");
+    });
+}
+
+window.addEventListener("scroll", () => {
+    if (!mainHeader) return;
+    if (window.scrollY < 40) {
+        forceExpanded = false;
+        mainHeader.classList.remove("is-compact");
+    } else if (!forceExpanded && window.scrollY > 110) {
+        mainHeader.classList.add("is-compact");
+    }
+});
+
+if (expandHeaderBtn) {
+    expandHeaderBtn.addEventListener("click", expandTopBarAndScroll);
+}
+if (document.getElementById("brandBtn")) {
+    document.getElementById("brandBtn").addEventListener("click", () => {
+        if (mainHeader && mainHeader.classList.contains("is-compact")) {
+            expandTopBarAndScroll();
+        } else {
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+    });
+}
+
+function updateProfileCard(userObj) {
+    const displayName = userObj ? userObj.displayName : "Guest";
+    const username = userObj ? userObj.username : "guest";
+    const role = userObj ? userObj.role : "Visitor";
+    const profDisplayName = document.getElementById("profDisplayName");
+    const profUserName = document.getElementById("profUserName");
+    const profRole = document.getElementById("profRole");
+    const profAvatar = document.getElementById("profAvatar");
+    if (profDisplayName) profDisplayName.textContent = displayName;
+    if (profUserName) profUserName.textContent = "@" + username;
+    if (profRole) profRole.textContent = role;
+    if (profAvatar) profAvatar.textContent = (displayName || "G").charAt(0).toUpperCase();
+}
+
+function getCustomAccounts() {
+    try {
+        const c = JSON.parse(safeGet(CUSTOM_USERS_KEY) || "{}");
+        return c && typeof c === "object" ? c : {};
+    } catch {
+        return {};
+    }
+}
+function getAllAccounts() {
+    return { ...LIVE_ACCOUNTS, ...getCustomAccounts() };
+}
+function saveCustomAccount(u, obj) {
+    const c = getCustomAccounts();
+    c[u] = obj;
+    safeSet(CUSTOM_USERS_KEY, JSON.stringify(c));
+    renderAccountsList();
+}
+function deleteCustomAccount(u) {
+    const c = getCustomAccounts();
+    delete c[u];
+    safeSet(CUSTOM_USERS_KEY, JSON.stringify(c));
+    renderAccountsList();
+}
+      
+const savedSession = safeGet(SESSION_KEY);
+if (savedSession) {
+    try {
+        applyUserSession(JSON.parse(savedSession));
+    } catch {
+        safeRemove(SESSION_KEY);
+        applyUserSession(null);
+    }
+} else {
+    applyUserSession(null);
+}
+renderAccountsList();
+
+function handleLogin() {
+    const u = ((loginUserInp && loginUserInp.value) || "").trim().toLowerCase();
+    const p = ((loginPassInp && loginPassInp.value) || "").trim();
+    if (authSuccess) authSuccess.style.display = "none";
+    if (authError) authError.style.display = "none";
+    if (!u || !p) {
+        if (authError) {
+            authError.textContent = "Enter username and password.";
+            authError.style.display = "block";
+        }
+        return;
+    }
+    if (loginUserInp) loginUserInp.value = "";
+    if (loginPassInp) loginPassInp.value = "";
+    const acc = getAllAccounts()[u];
+    if (acc && acc.pass === p) {
+        if (authError) authError.style.display = "none";
+        if (authSuccess) {
+            authSuccess.textContent = "Welcome Back";
+            authSuccess.style.display = "block";
+        }
+        const sessionData = {
+            username: u,
+            displayName: acc.displayName || u,
+            role: acc.role || "Team Member",
+            canEdit: Boolean(acc.canEdit)
+        };
+        safeSet(SESSION_KEY, JSON.stringify(sessionData));
+        applyUserSession(sessionData);
+    } else if (authError) {
+        authError.textContent = "Invalid username or password.";
+        authError.style.display = "block";
+    }
+}
+
+function handleRegister() {
+    const u = ((regUserInp && regUserInp.value) || "").trim().toLowerCase();
+    const p = ((regPassInp && regPassInp.value) || "").trim();
+    const dName = ((regDisplayInp && regDisplayInp.value) || "").trim();
+    if (regError) regError.style.display = "none";
+    if (!/^[a-z0-9_]{3,18}$/.test(u)) {
+        if (regError) {
+            regError.textContent = "Username must be 3-18 letters, numbers, or underscores.";
+            regError.style.display = "block";
+        }
+        return;
+    }
+    if (u.length < 4) {
+        if (regError) {
+            regError.textContent = "Username must be at least 4 characters.";
+            regError.style.display = "block";
+        }
+        return;
+    }
+    if (!p || p.length < 4) {
+        if (regError) {
+            regError.textContent = "Password must be at least 4 characters.";
+            regError.style.display = "block";
+        }
+        return;
+    }
+    if (getAllAccounts()[u]) {
+        if (regError) {
+            regError.textContent = "That Username is already taken.";
+            regError.style.display = "block";
+        }
+        return;
+    }
+    saveCustomAccount(u, {
+        pass: p,
+        displayName: dName || u,
+        role: "Member",
+        canEdit: false
+    });
+    if (regUserInp) regUserInp.value = "";
+    if (regPassInp) regPassInp.value = "";
+    if (regDisplayInp) regDisplayInp.value = "";
+    switchAuthMode("login");
+    if (loginUserInp) loginUserInp.value = u;
+    if (authSuccess) {
+        authSuccess.textContent = "Account Registered!";
+        authSuccess.style.display = "block";
+    }
+}
+
+      if (doLoginBtn) {
+    doLoginBtn.addEventListener("click", handleLogin);
+}
+if (loginPassInp) {
+    loginPassInp.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") handleLogin();
+    });
+}
+if (doRegisterBtn) {
+    doRegisterBtn.addEventListener("click", handleRegister);
+}
+if (regPassInp) {
+    regPassInp.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") handleRegister();
+    });
+}
+if (continueGuestBtn) {
+    continueGuestBtn.addEventListener("click", () => {
+        safeRemove(SESSION_KEY);
+        const guestSession = {
+            username: "guest",
+            displayName: "Guest",
+            role: "Visitor",
+            canEdit: false
+        };
+        applyUserSession(guestSession);
+    });
+}
+if (authActionBtn) {
+    authActionBtn.addEventListener("click", () => {
+        safeRemove(SESSION_KEY);
+        applyUserSession(null);
+    });
+}
+if (adminToggle) {
+    adminToggle.addEventListener("click", () => {
+        const active = document.body.classList.toggle("is-admin");
+        adminToggle.textContent = active ? "Editing ON" : "Preview Mode";
+        if (active) attachAdminControls();
+    });
+}
+      
 
       function syncDesignModal(cfg) {
-        document.getElementById("bgMobileInp").value = cfg.mobile;
-        document.getElementById("bgDesktopInp").value = cfg.desktop;
-        accentColorInp.value = cfg.accent || DEFAULT_BG.accent;
-        cardRadiusRange.value = cfg.radius ?? DEFAULT_BG.radius;
-        cardAlphaRange.value = cfg.cardAlpha; sectionAlphaRange.value = cfg.sectionAlpha;
-        cardRadiusVal.textContent = cardRadiusRange.value; cardAlphaVal.textContent = cfg.cardAlpha; sectionAlphaVal.textContent = cfg.sectionAlpha;
-      }
-      document.getElementById("openBgModalBtn").addEventListener("click", () => { syncDesignModal(getBgConfig()); bgModal.classList.add("open"); });
-      document.getElementById("closeBgModalBtn").addEventListener("click", () => { applyBgConfig(getBgConfig()); bgModal.classList.remove("open"); });
-      document.getElementById("resetBgBtn").addEventListener("click", () => { safeRemove(BG_KEY); applyBgConfig(DEFAULT_BG); syncDesignModal(DEFAULT_BG); });
-      document.getElementById("saveBgBtn").addEventListener("click", () => {
-        const cfg = { mobile: document.getElementById("bgMobileInp").value.trim() || DEFAULT_BG.mobile, desktop: document.getElementById("bgDesktopInp").value.trim() || DEFAULT_BG.desktop, cardAlpha: Number(cardAlphaRange.value), sectionAlpha: Number(sectionAlphaRange.value), accent: accentColorInp.value, radius: Number(cardRadiusRange.value) };
-        safeSet(BG_KEY, JSON.stringify(cfg)); applyBgConfig(cfg); bgModal.classList.remove("open");
-      });
+    if (bgMobileInp) bgMobileInp.value = cfg.mobile;
+    if (bgDesktopInp) bgDesktopInp.value = cfg.desktop;
+    if (accentColorInp) accentColorInp.value = cfg.accent;
+    if (cardRadiusRange) cardRadiusRange.value = cfg.radius;
+    if (cardAlphaRange) cardAlphaRange.value = cfg.cardAlpha;
+    if (sectionAlphaRange) sectionAlphaRange.value = cfg.sectionAlpha;
+    if (cardRadiusVal) cardRadiusVal.textContent = cfg.radius;
+    if (cardAlphaVal) cardAlphaVal.textContent = cfg.cardAlpha;
+    if (sectionAlphaVal) sectionAlphaVal.textContent = cfg.sectionAlpha;
+}
 
-      function attachAdminControls() {
-        document.querySelectorAll(".card").forEach((card) => {
-          if (card.querySelector(".card-admin-tools")) return;
-          const t = document.createElement("div"); t.className = "card-admin-tools admin-only";
-          t.innerHTML = '<button type="button" class="mini-btn mini-edit">Edit</button><button type="button" class="mini-btn mini-del">×</button>';
-          t.querySelector(".mini-edit").onclick = () => openCardEditor("edit", null, card);
-          t.querySelector(".mini-del").onclick = () => { if (confirm("Delete card?")) { card.remove(); saveDraft(); } };
-          card.appendChild(t);
-        });
-        document.querySelectorAll(".side-slot").forEach((slot) => {
-          if (slot.querySelector(".card-admin-tools")) return;
-          const t = document.createElement("div"); t.className = "card-admin-tools admin-only";
-          t.innerHTML = '<button type="button" class="mini-btn mini-edit">Edit</button><button type="button" class="mini-btn mini-del">×</button>';
-          t.querySelector(".mini-edit").onclick = () => openSideEditor("side-edit", slot);
-          t.querySelector(".mini-del").onclick = () => { if (confirm("Delete slot?")) { slot.remove(); saveDraft(); } };
-          slot.appendChild(t);
-        });
-      }
+if (cardRadiusRange && cardRadiusVal) {
+    cardRadiusRange.addEventListener("input", () => {
+        cardRadiusVal.textContent = cardRadiusRange.value;
+    });
+}
+if (cardAlphaRange && cardAlphaVal) {
+    cardAlphaRange.addEventListener("input", () => {
+        cardAlphaVal.textContent = cardAlphaRange.value;
+    });
+}
+if (sectionAlphaRange && sectionAlphaVal) {
+    sectionAlphaRange.addEventListener("input", () => {
+        sectionAlphaVal.textContent = sectionAlphaRange.value;
+    });
+}
 
-      function openCardEditor(mode, sectionId, cardEl = null) {
-        editContext = { mode, sectionId, targetEl: cardEl };
-        document.getElementById("modalTitle").textContent = mode === "add" ? "Add New Card" : "Edit Card";
-        ["fieldTag", "fieldImg", "fieldLink"].forEach((id) => (document.getElementById(id).style.display = "block"));
-        if (mode === "edit" && cardEl) {
-          document.getElementById("inpTitle").value = cardEl.querySelector("h3")?.textContent || "";
-          document.getElementById("inpDesc").value = cardEl.querySelector("p")?.textContent || "";
-          document.getElementById("inpTag").value = cardEl.querySelector(".tag")?.textContent || "";
-          document.getElementById("inpImg").value = cardEl.querySelector("img.card-img")?.getAttribute("src") || "";
-          document.getElementById("inpLink").value = cardEl.querySelector("a.card-link")?.getAttribute("href") || "";
-        } else form.reset();
-        modal.classList.add("open");
-      }
+if (document.getElementById("openControlPanelBtn")) {
+    document.getElementById("openControlPanelBtn").addEventListener("click", () => {
+        syncDesignModal(getBgConfig());
+        if (controlPanelModal) controlPanelModal.classList.add("open");
+    });
+}
+if (document.getElementById("closeControlPanelBtn")) {
+    document.getElementById("closeControlPanelBtn").addEventListener("click", () => {
+        if (controlPanelModal) controlPanelModal.classList.remove("open");
+    });
+}
+if (document.getElementById("resetBgBtn")) {
+    document.getElementById("resetBgBtn").addEventListener("click", () => {
+        safeRemove(BG_KEY);
+        const def = { ...DEFAULT_BG };
+        applyBgConfig(def);
+        syncDesignModal(def);
+    });
+}
+if (document.getElementById("saveBgBtn")) {
+    document.getElementById("saveBgBtn").addEventListener("click", () => {
+        const cfg = {
+            mobile: ((bgMobileInp && bgMobileInp.value) || "").trim() || DEFAULT_BG.mobile,
+            desktop: ((bgDesktopInp && bgDesktopInp.value) || "").trim() || DEFAULT_BG.desktop,
+            accent: (accentColorInp && accentColorInp.value) || DEFAULT_BG.accent,
+            radius: cardRadiusRange ? Number(cardRadiusRange.value) : DEFAULT_BG.radius,
+            cardAlpha: cardAlphaRange ? Number(cardAlphaRange.value) : DEFAULT_BG.cardAlpha,
+            sectionAlpha: sectionAlphaRange ? Number(sectionAlphaRange.value) : DEFAULT_BG.sectionAlpha
+        };
+        safeSet(BG_KEY, JSON.stringify(cfg));
+        applyBgConfig(cfg);
+        if (controlPanelModal) controlPanelModal.classList.remove("open");
+    });
+}
 
-      function openSideEditor(mode, slotEl = null) {
-        editContext = { mode, targetEl: slotEl };
-        document.getElementById("modalTitle").textContent = mode === "side-add" ? "Add Side Slot" : "Edit Side Slot";
-        ["fieldTag", "fieldImg", "fieldLink"].forEach((id) => (document.getElementById(id).style.display = "none"));
-        if (mode === "side-edit" && slotEl) {
-          document.getElementById("inpTitle").value = slotEl.querySelector("strong")?.textContent || "";
-          document.getElementById("inpDesc").value = slotEl.querySelector("span")?.textContent || "";
-        } else form.reset();
-        modal.classList.add("open");
-      }
+      let editContext = { mode: null, sectionId: null, targetEl: null };
 
-      document.querySelectorAll(".add-card-btn[data-section]").forEach((b) => b.addEventListener("click", () => openCardEditor("add", b.dataset.section)));
-      document.getElementById("addSideSlotBtn").addEventListener("click", () => openSideEditor("side-add"));
-      document.getElementById("editHeroBtn").addEventListener("click", () => {
-        editContext = { mode: "hero" }; document.getElementById("modalTitle").textContent = "Edit Main Header";
-        ["fieldTag", "fieldImg", "fieldLink"].forEach((id) => (document.getElementById(id).style.display = "none"));
-        document.getElementById("inpTitle").value = document.getElementById("heroTitle").textContent;
-        document.getElementById("inpDesc").value = document.getElementById("heroDesc").textContent.trim();
-        modal.classList.add("open");
-      });
-      document.getElementById("cancelModalBtn").addEventListener("click", () => modal.classList.remove("open"));
+function attachAdminControls() {
+    document.querySelectorAll(".card-admin-tools").forEach((el) => el.remove());
+    document.querySelectorAll(".card").forEach((card) => {
+        if (card.querySelector(".card-admin-tools")) return;
+        const t = document.createElement("div");
+        t.className = "card-admin-tools admin-only";
+        t.innerHTML = '<button type="button" class="mini-btn mini-edit">Edit</button><button type="button" class="mini-btn mini-del">Del</button>';
+        t.querySelector(".mini-edit").onclick = () => openCardEditor("edit", null, card);
+        t.querySelector(".mini-del").onclick = () => {
+            if (confirm("Delete card?")) {
+                card.remove();
+                saveDraft();
+            }
+        };
+        card.appendChild(t);
+    });
+    document.querySelectorAll(".side-slot").forEach((slot) => {
+        if (slot.querySelector(".card-admin-tools")) return;
+        const t = document.createElement("div");
+        t.className = "card-admin-tools admin-only";
+        t.innerHTML = '<button type="button" class="mini-btn mini-edit">Edit</button><button type="button" class="mini-btn mini-del">Del</button>';
+        t.querySelector(".mini-edit").onclick = () => openSideEditor("side-edit", slot);
+        t.querySelector(".mini-del").onclick = () => {
+            if (confirm("Delete content?")) {
+                slot.innerHTML = "";
+                saveDraft();
+            }
+        };
+        slot.appendChild(t);
+    });
+}
 
-      function buildCardHTML(title, desc, tag, img, link) {
-        const imgH = img ? `<img class="card-img" src="${escAttr(img)}" alt="${escAttr(title)}" />` : "";
-        const tagH = tag ? `<span class="tag">${escHTML(tag)}</span>` : `<span></span>`;
-        const linkH = link ? `<a class="card-link" href="${escAttr(link)}" target="_blank" rel="noopener">Open ↗</a>` : "";
-        return `<div>${imgH}<h3>${escHTML(title)}</h3><p>${escHTML(desc)}</p></div><div class="card-footer">${tagH}${linkH}</div>`;
-      }
+function openCardEditor(mode, sectionId, cardEl = null) {
+    editContext = { mode, sectionId, targetEl: cardEl };
+    if (mode === "edit" && cardEl) {
+        const inpTitle = document.getElementById("inpTitle");
+        const inpDesc = document.getElementById("inpDesc");
+        const inpTag = document.getElementById("inpTag");
+        const inpImg = document.getElementById("inpImg");
+        const inpLink = document.getElementById("inpLink");
+        if (inpTitle) inpTitle.value = cardEl.querySelector("h3")?.textContent || "";
+        if (inpDesc) inpDesc.value = cardEl.querySelector("p")?.textContent || "";
+        if (inpTag) inpTag.value = cardEl.querySelector(".tag")?.textContent?.replace(/^#/, "") || "";
+        if (inpImg) inpImg.value = cardEl.querySelector("img")?.getAttribute("src") || "";
+        if (inpLink) inpLink.value = cardEl.querySelector("a")?.getAttribute("href") || "";
+    } else if (form) {
+        form.reset();
+    }
+    if (modal) modal.classList.add("open");
+}
 
-      form.addEventListener("submit", (e) => {
+function openSideEditor(mode, slotEl = null) {
+    editContext = { mode, sectionId: null, targetEl: slotEl };
+    if ((mode === "edit" || mode === "side-edit") && slotEl) {
+        const inpTitle = document.getElementById("inpTitle");
+        const inpDesc = document.getElementById("inpDesc");
+        if (inpTitle) inpTitle.value = slotEl.querySelector("h3")?.textContent || "";
+        if (inpDesc) inpDesc.value = slotEl.querySelector("p")?.textContent || "";
+    } else if (form) {
+        form.reset();
+    }
+    if (modal) modal.classList.add("open");
+}
+
+      document.querySelectorAll(".add-card-btn").forEach((b) => {
+    b.addEventListener("click", () => openCardEditor("add", b.dataset.section));
+});
+if (document.getElementById("addSideSlotBtn")) {
+    document.getElementById("addSideSlotBtn").addEventListener("click", () => openSideEditor("side-add"));
+}
+if (document.getElementById("editHeroBtn")) {
+    document.getElementById("editHeroBtn").addEventListener("click", () => {
+        editContext = { mode: "hero", sectionId: null, targetEl: null };
+        const heroTitle = document.getElementById("heroTitle");
+        const heroSub = document.getElementById("heroSub");
+        const inpTitle = document.getElementById("inpTitle");
+        const inpDesc = document.getElementById("inpDesc");
+        if (inpTitle && heroTitle) inpTitle.value = heroTitle.textContent;
+        if (inpDesc && heroSub) inpDesc.value = heroSub.textContent;
+        if (modal) modal.classList.add("open");
+    });
+}
+if (document.getElementById("elModalBtn")) {
+    document.getElementById("elModalBtn").addEventListener("click", () => {
+        if (modal) modal.classList.remove("open");
+    });
+}
+
+function buildCardHTML(title, desc, tag, img, link) {
+    const imgH = img ? '<img class="card-img" src="' + escAttr(img) + '" alt="">' : "";
+    const tagH = tag ? '<span class="tag">#' + escHTML(tag) + "</span>" : "";
+    const linkH = link ? '<a class="card-link" href="' + escAttr(link) + '">Read More</a>' : "";
+    return "<div>" + imgH + "<h3>" + escHTML(title) + "</h3><p>" + escHTML(desc) + "</p>" + tagH + linkH + "</div>";
+}
+
+if (form) {
+    form.addEventListener("submit", (e) => {
         e.preventDefault();
-        const title = document.getElementById("inpTitle").value.trim(), desc = document.getElementById("inpDesc").value.trim();
-        const tag = document.getElementById("inpTag").value.trim(), img = document.getElementById("inpImg").value.trim(), link = document.getElementById("inpLink").value.trim();
-        if (editContext.mode === "hero") { document.getElementById("heroTitle").textContent = title; document.getElementById("heroDesc").textContent = desc; }
-        else if (editContext.mode === "add") { const c = document.createElement("div"); c.className = "card"; c.innerHTML = buildCardHTML(title, desc, tag, img, link); document.getElementById("grid-" + editContext.sectionId).appendChild(c); }
-        else if (editContext.mode === "edit" && editContext.targetEl) editContext.targetEl.innerHTML = buildCardHTML(title, desc, tag, img, link);
-        else if (editContext.mode === "side-add") { const s = document.createElement("div"); s.className = "side-slot"; s.innerHTML = `<strong>${escHTML(title)}</strong><span>${escHTML(desc)}</span>`; document.getElementById("sideSlotsContainer").appendChild(s); }
-        else if (editContext.mode === "side-edit" && editContext.targetEl) editContext.targetEl.innerHTML = `<strong>${escHTML(title)}</strong><span>${escHTML(desc)}</span>`;
-        attachAdminControls(); saveDraft(); modal.classList.remove("open");
-      });
+        const title = ((document.getElementById("inpTitle")?.value) || "").trim();
+        const desc = ((document.getElementById("inpDesc")?.value) || "").trim();
+        const tag = ((document.getElementById("inpTag")?.value) || "").trim();
+        const img = ((document.getElementById("inpImg")?.value) || "").trim();
+        const link = ((document.getElementById("inpLink")?.value) || "").trim();
+        if (!title || !desc) {
+            alert("Title and Description are required!");
+            return;
+        }
+        if (editContext.mode === "hero") {
+            const heroTitle = document.getElementById("heroTitle");
+            const heroSub = document.getElementById("heroSub");
+            if (heroTitle) heroTitle.textContent = title;
+            if (heroSub) heroSub.textContent = desc;
+        } else if (editContext.mode === "add" && editContext.sectionId) {
+            const sec = document.querySelector(editContext.sectionId);
+            if (sec) {
+                const c = document.createElement("div");
+                c.className = "card";
+                c.innerHTML = buildCardHTML(title, desc, tag, img, link);
+                sec.appendChild(c);
+            }
+        } else if (editContext.mode === "edit" && editContext.targetEl) {
+            editContext.targetEl.innerHTML = buildCardHTML(title, desc, tag, img, link);
+        } else if (editContext.mode === "side-add") {
+            const sideSlots = document.getElementById("sideSlots");
+            if (sideSlots) {
+                const s = document.createElement("div");
+                s.className = "side-slot";
+                s.innerHTML = "<h3>" + escHTML(title) + "</h3><p>" + escHTML(desc) + "</p>";
+                sideSlots.appendChild(s);
+            }
+        } else if ((editContext.mode === "edit" || editContext.mode === "side-edit") && editContext.targetEl) {
+            editContext.targetEl.innerHTML = "<h3>" + escHTML(title) + "</h3><p>" + escHTML(desc) + "</p>";
+        }
+        if (document.body.classList.contains("is-admin")) attachAdminControls();
+        if (modal) modal.classList.remove("open");
+        saveDraft();
+    });
+}
 
-      function saveDraft() { const c = document.querySelector(".layout").cloneNode(true); c.querySelectorAll(".card-admin-tools").forEach((el) => el.remove()); safeSet(STORAGE_KEY, c.innerHTML); }
-      document.getElementById("resetLocalBtn").addEventListener("click", () => { if (confirm("Reset local changes?")) { safeRemove(STORAGE_KEY); safeRemove(BG_KEY); location.reload(); } });
+      document.querySelectorAll(".add-card-btn").forEach((b) => {
+    b.addEventListener("click", () => openCardEditor("add", b.dataset.section));
+});
+if (document.getElementById("addSideSlotBtn")) {
+    document.getElementById("addSideSlotBtn").addEventListener("click", () => openSideEditor("side-add"));
+}
+if (document.getElementById("editHeroBtn")) {
+    document.getElementById("editHeroBtn").addEventListener("click", () => {
+        editContext = { mode: "hero", sectionId: null, targetEl: null };
+        const heroTitle = document.getElementById("heroTitle");
+        const heroSub = document.getElementById("heroSub");
+        const inpTitle = document.getElementById("inpTitle");
+        const inpDesc = document.getElementById("inpDesc");
+        if (inpTitle && heroTitle) inpTitle.value = heroTitle.textContent;
+        if (inpDesc && heroSub) inpDesc.value = heroSub.textContent;
+        if (modal) modal.classList.add("open");
+    });
+}
+if (document.getElementById("elModalBtn")) {
+    document.getElementById("elModalBtn").addEventListener("click", () => {
+        if (modal) modal.classList.remove("open");
+    });
+}
 
-      document.getElementById("copyHtmlBtn").addEventListener("click", async () => {
-        const cfg = getBgConfig(), d = document.documentElement.cloneNode(true);
-        d.style.setProperty("--bg-mobile-url", `url("${cfg.mobile.startsWith("data:") ? DEFAULT_BG.mobile : cfg.mobile}")`);
-        d.style.setProperty("--bg-desktop-url", `url("${cfg.desktop.startsWith("data:") ? DEFAULT_BG.desktop : cfg.desktop}")`);
-        d.style.setProperty("--card-alpha", `${cfg.cardAlpha}%`); d.style.setProperty("--section-alpha", `${cfg.sectionAlpha}%`);
-        d.style.setProperty("--accent", cfg.accent || DEFAULT_BG.accent); d.style.setProperty("--radius-card", `${cfg.radius ?? DEFAULT_BG.radius}px`);
-        d.querySelector("body").classList.remove("is-admin"); d.querySelector("#mainHeader")?.classList.remove("is-compact");
-        d.querySelector("#authGate")?.classList.remove("hidden"); d.querySelector("#userBadge")?.classList.remove("visible");
-        if (d.querySelector("#authActionBtn")) d.querySelector("#authActionBtn").textContent = "Sign In";
-        d.querySelectorAll(".card-admin-tools").forEach((el) => el.remove());
-        ["#editorModal", "#bgModal", "#controlPanelModal"].forEach((sel) => d.querySelector(sel)?.classList.remove("open"));
-        const full = "<!DOCTYPE html>\n" + d.outerHTML;
-        try { await navigator.clipboard.writeText(full); alert("Updated HTML copied!"); } catch { prompt("Copy code:", full); }
-      });
+function buildCardHTML(title, desc, tag, img, link) {
+    const imgH = img ? '<img class="card-img" src="' + escAttr(img) + '" alt="">' : "";
+    const tagH = tag ? '<span class="tag">#' + escHTML(tag) + "</span>" : "";
+    const linkH = link ? '<a class="card-link" href="' + escAttr(link) + '">Read More</a>' : "";
+    return "<div>" + imgH + "<h3>" + escHTML(title) + "</h3><p>" + escHTML(desc) + "</p>" + tagH + linkH + "</div>";
+}
 
-      function escHTML(s) { return s.replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m])); }
-      function escAttr(s) { return s.replace(/"/g, "&quot;"); }
-    })();
-  </script>
-</body>
-</html>
+if (form) {
+    form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const title = ((document.getElementById("inpTitle")?.value) || "").trim();
+        const desc = ((document.getElementById("inpDesc")?.value) || "").trim();
+        const tag = ((document.getElementById("inpTag")?.value) || "").trim();
+        const img = ((document.getElementById("inpImg")?.value) || "").trim();
+        const link = ((document.getElementById("inpLink")?.value) || "").trim();
+        if (!title || !desc) {
+            alert("Title and Description are required!");
+            return;
+        }
+        if (editContext.mode === "hero") {
+            const heroTitle = document.getElementById("heroTitle");
+            const heroSub = document.getElementById("heroSub");
+            if (heroTitle) heroTitle.textContent = title;
+            if (heroSub) heroSub.textContent = desc;
+        } else if (editContext.mode === "add" && editContext.sectionId) {
+            const sec = document.querySelector(editContext.sectionId);
+            if (sec) {
+                const c = document.createElement("div");
+                c.className = "card";
+                c.innerHTML = buildCardHTML(title, desc, tag, img, link);
+                sec.appendChild(c);
+            }
+        } else if (editContext.mode === "edit" && editContext.targetEl) {
+            editContext.targetEl.innerHTML = buildCardHTML(title, desc, tag, img, link);
+        } else if (editContext.mode === "side-add") {
+            const sideSlots = document.getElementById("sideSlots");
+            if (sideSlots) {
+                const s = document.createElement("div");
+                s.className = "side-slot";
+                s.innerHTML = "<h3>" + escHTML(title) + "</h3><p>" + escHTML(desc) + "</p>";
+                sideSlots.appendChild(s);
+            }
+        } else if ((editContext.mode === "edit" || editContext.mode === "side-edit") && editContext.targetEl) {
+            editContext.targetEl.innerHTML = "<h3>" + escHTML(title) + "</h3><p>" + escHTML(desc) + "</p>";
+        }
+        if (document.body.classList.contains("is-admin")) attachAdminControls();
+        if (modal) modal.classList.remove("open");
+        saveDraft();
+    });
+}
+
+      function saveDraft() {
+    const layout = document.querySelector(".layout");
+    const exportBox = document.getElementById("exportHtmlBtn");
+    if (!layout) return;
+    const clone = layout.cloneNode(true);
+    clone.querySelectorAll(".card-admin-tools").forEach((el) => el.remove());
+    const htmlStr = clone.innerHTML.trim();
+    safeSet(STORAGE_KEY, htmlStr);
+    if (exportBox) {
+        if ("value" in exportBox) exportBox.value = htmlStr;
+        else exportBox.textContent = htmlStr;
+    }
+}
+
+if (document.getElementById("copyHtmlBtn")) {
+    document.getElementById("copyHtmlBtn").addEventListener("click", async () => {
+        const cfg = getBgConfig();
+        applyBgConfig(cfg);
+        saveDraft();
+        const full = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+        try {
+            await navigator.clipboard.writeText(full);
+            alert("Updated HTML copied!");
+        } catch {
+            alert("Clipboard fail. Grab from textarea or export box.");
+        }
+    });
+}
+
+function escHTML(s) {
+    return String(s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+}
+function escAttr(s) {
+    return escHTML(s).replace(/"/g, "&quot;");
+}
