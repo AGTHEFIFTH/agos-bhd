@@ -428,7 +428,9 @@
   </div>
 
   <footer>AGO'S BLACKHOLE DOMAIN — Build v0.7 (Profile Rail, Compact Top Bar, Control & Full Design)</footer>
-    <script>
+
+  
+       <script>
     (function () {
       const BASE_ACCOUNTS = {
         "ago": { pass: "agos2026", displayName: "AGO", role: "Owner" },
@@ -506,7 +508,7 @@
         box.querySelectorAll("[data-del-user]").forEach((btn) => { btn.onclick = () => { if (confirm("Delete account @" + btn.dataset.delUser + "?")) deleteCustomAccount(btn.dataset.delUser); }; });
       }
 
-      function switchAuthMode(mode) {
+            function switchAuthMode(mode) {
         authError.style.display = authSuccess.style.display = regError.style.display = "none";
         const reg = mode === "register";
         loginBox.style.display = reg ? "none" : "block";
@@ -622,7 +624,7 @@
         } catch { alert("Invalid JSON format."); }
       });
 
-      function openGalleryFor(inputId) { galleryTargetInputId = inputId; galleryPickerInput.value = ""; galleryPickerInput.click(); }
+            function openGalleryFor(inputId) { galleryTargetInputId = inputId; galleryPickerInput.value = ""; galleryPickerInput.click(); }
       galleryPickerInput.addEventListener("change", (e) => {
         const file = e.target.files && e.target.files[0];
         if (!file || !galleryTargetInputId) return;
@@ -763,3 +765,5 @@
   </script>
 </body>
 </html>
+
+        
