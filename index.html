@@ -16,8 +16,12 @@
       --border: rgba(255, 255, 255, 0.09);
       --danger: #ef4444;
       --success: #10b981;
-      --bg-image: url("bg-mobile.jpg");
-      --bg-overlay: rgba(9, 9, 13, 0.72);
+      --bg-mobile-url: url("bg-mobile.jpg");
+      --bg-desktop-url: url("bg-desktop.jpg");
+      --bg-image: var(--bg-mobile-url);
+      --bg-overlay: rgba(9, 9, 13, 0.52);
+      --card-alpha: 72%;
+      --section-alpha: 34%;
     }
     [data-theme="light"] {
       --bg-main: #f6f7fb;
@@ -28,11 +32,11 @@
       --accent: #6d28d9;
       --accent-soft: rgba(109, 40, 217, 0.1);
       --border: rgba(17, 24, 39, 0.1);
-      --bg-overlay: rgba(246, 247, 251, 0.78);
+      --bg-overlay: rgba(246, 247, 251, 0.58);
     }
     @media (min-width: 901px) {
       :root {
-        --bg-image: url("bg-desktop.jpg");
+        --bg-image: var(--bg-desktop-url);
       }
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -42,7 +46,7 @@
       background-color: var(--bg-main);
       background-image: linear-gradient(var(--bg-overlay), var(--bg-overlay)), var(--bg-image);
       background-size: cover;
-      background-position: center;
+      background-position: center top;
       background-attachment: fixed;
       color: var(--text-main);
       line-height: 1.6;
@@ -79,7 +83,7 @@
     }
     header {
       position: sticky; top: 0; z-index: 50; backdrop-filter: blur(14px);
-      background-color: color-mix(in srgb, var(--bg-main) 75%, transparent);
+      background-color: color-mix(in srgb, var(--bg-main) 72%, transparent);
       border-bottom: 1px solid var(--border); padding: 14px 20px;
       display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
     }
@@ -99,32 +103,32 @@
     }
     .user-pill.visible { display: inline-flex; }
     .theme-btn, .admin-btn, .auth-header-btn {
-      border: 1px solid var(--border); background-color: color-mix(in srgb, var(--bg-card) 82%, transparent);
+      border: 1px solid var(--border); background-color: color-mix(in srgb, var(--bg-card) 80%, transparent);
       backdrop-filter: blur(8px); color: var(--text-main);
       padding: 7px 13px; border-radius: 10px; font-size: 0.85rem; font-weight: 600; cursor: pointer;
     }
     .admin-btn.active { background-color: var(--accent); color: #fff; border-color: var(--accent); }
     .layout { display: grid; grid-template-columns: 1fr 270px; min-height: calc(100vh - 64px); }
-    main { padding: 32px 24px 64px; max-width: 1100px; width: 100%; margin: 0 auto; }
+    main { padding: 32px 24px 86px; max-width: 1100px; width: 100%; margin: 0 auto; }
     .hero {
-      background: linear-gradient(135deg, color-mix(in srgb, var(--bg-card) 78%, transparent), color-mix(in srgb, var(--bg-card) 52%, transparent));
-      backdrop-filter: blur(10px);
+      background: linear-gradient(135deg, color-mix(in srgb, var(--bg-card) 76%, transparent), color-mix(in srgb, var(--bg-card) 48%, transparent));
+      backdrop-filter: blur(8px);
       border: 1px solid var(--border); border-radius: 18px; padding: 28px; margin-bottom: 36px;
     }
     .hero h1 { font-size: clamp(1.6rem, 3.5vw, 2.4rem); margin-bottom: 10px; }
     .hero p { color: var(--text-muted); max-width: 680px; }
     section {
       margin-bottom: 40px; scroll-margin-top: 84px;
-      background-color: color-mix(in srgb, var(--bg-card) 35%, transparent);
-      backdrop-filter: blur(6px);
+      background-color: color-mix(in srgb, var(--bg-card) var(--section-alpha), transparent);
+      backdrop-filter: blur(4px);
       border: 1px solid var(--border); border-radius: 18px; padding: 20px;
     }
     .section-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
     .section-title { font-size: 1.25rem; font-weight: 700; padding-left: 12px; border-left: 4px solid var(--accent); }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
     .card {
-      background-color: color-mix(in srgb, var(--bg-card) 74%, transparent);
-      backdrop-filter: blur(10px);
+      background-color: color-mix(in srgb, var(--bg-card) var(--card-alpha), transparent);
+      backdrop-filter: blur(8px);
       border: 1px solid var(--border); border-radius: 14px;
       padding: 18px; position: relative; display: flex; flex-direction: column; justify-content: space-between;
     }
@@ -151,18 +155,22 @@
       backdrop-filter: blur(12px);
       border: 1px solid var(--accent); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
       padding: 10px 16px; border-radius: 14px; align-items: center; gap: 10px; flex-wrap: wrap;
-      width: min(94vw, 680px); justify-content: space-between;
+      width: min(94vw, 740px); justify-content: space-between;
     }
     .admin-bar-info { font-size: 0.8rem; color: var(--text-muted); }
     .admin-bar-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .bg-settings-btn {
+      background-color: var(--accent); color: #fff; border: none; padding: 7px 12px;
+      border-radius: 8px; font-size: 0.8rem; font-weight: 700; cursor: pointer;
+    }
     .export-btn { background-color: var(--success); color: #fff; border: none; padding: 7px 13px; border-radius: 8px; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
     .reset-btn { background-color: transparent; color: var(--text-muted); border: 1px solid var(--border); padding: 7px 11px; border-radius: 8px; font-size: 0.8rem; cursor: pointer; }
     .modal-backdrop {
-      display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.7);
-      z-index: 100; align-items: center; justify-content: center; padding: 16px;
+      display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72);
+      z-index: 100; align-items: center; justify-content: center; padding: 16px; overflow-y: auto;
     }
     .modal-backdrop.open { display: flex; }
-    .modal { background-color: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 22px; width: min(100%, 440px); }
+    .modal { background-color: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 22px; width: min(100%, 450px); }
     .modal h3 { margin-bottom: 14px; font-size: 1.1rem; }
     .field { margin-bottom: 12px; }
     .field label { display: block; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 4px; }
@@ -170,11 +178,12 @@
       width: 100%; background-color: var(--bg-main); color: var(--text-main);
       border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px; font-family: inherit; font-size: 0.9rem;
     }
+    .field input[type="range"] { padding: 4px 0; cursor: pointer; }
     .field textarea { min-height: 80px; resize: vertical; }
-    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
     aside.side-line {
-      background-color: color-mix(in srgb, var(--bg-sidebar) 76%, transparent);
-      backdrop-filter: blur(10px);
+      background-color: color-mix(in srgb, var(--bg-sidebar) 72%, transparent);
+      backdrop-filter: blur(8px);
       border-left: 1px solid var(--border);
       padding: 24px 18px; position: sticky; top: 64px; height: calc(100vh - 64px); overflow-y: auto;
     }
@@ -183,13 +192,13 @@
       color: var(--accent); font-weight: 700; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center;
     }
     .side-slot {
-      background-color: color-mix(in srgb, var(--bg-card) 60%, transparent);
+      background-color: color-mix(in srgb, var(--bg-card) 58%, transparent);
       border: 1px dashed var(--border); border-radius: 12px; padding: 14px;
       margin-bottom: 14px; font-size: 0.85rem; color: var(--text-muted); position: relative;
     }
     .side-slot strong { display: block; color: var(--text-main); margin-bottom: 4px; font-size: 0.88rem; }
     footer {
-      background-color: color-mix(in srgb, var(--bg-main) 78%, transparent);
+      background-color: color-mix(in srgb, var(--bg-main) 76%, transparent);
       backdrop-filter: blur(8px);
       border-top: 1px solid var(--border); text-align: center; padding: 20px; color: var(--text-muted); font-size: 0.85rem;
     }
@@ -320,6 +329,7 @@
     <div class="admin-bar admin-only" id="adminBar">
     <span class="admin-bar-info" id="adminBarText">Signed in — Changes save locally until copied to GitHub.</span>
     <div class="admin-bar-actions">
+      <button class="bg-settings-btn" id="openBgModalBtn" type="button">🎨 BG Settings</button>
       <button class="export-btn" id="copyHtmlBtn" type="button">📋 Copy Updated HTML</button>
       <button class="reset-btn" id="resetLocalBtn" type="button">Reset Draft</button>
     </div>
@@ -342,7 +352,34 @@
     </div>
   </div>
 
-  <footer>AGO'S BLACKHOLE DOMAIN — Experimental Build v0.4 (Responsive Art BG + Translucent Layers)</footer>
+  <div class="modal-backdrop" id="bgModal">
+    <div class="modal">
+      <h3>Background & Transparency Settings</h3>
+      <div class="field">
+        <label for="bgMobileInp">Mobile Vertical Background URL</label>
+        <input id="bgMobileInp" type="text" placeholder="bg-mobile.jpg or https://..." />
+      </div>
+      <div class="field">
+        <label for="bgDesktopInp">Desktop Horizontal Background URL</label>
+        <input id="bgDesktopInp" type="text" placeholder="bg-desktop.jpg or https://..." />
+      </div>
+      <div class="field">
+        <label for="cardAlphaRange">Card Opacity (<span id="cardAlphaVal">72</span>%)</label>
+        <input id="cardAlphaRange" type="range" min="20" max="95" value="72" />
+      </div>
+      <div class="field">
+        <label for="sectionAlphaRange">Section Box Opacity (<span id="sectionAlphaVal">34</span>%)</label>
+        <input id="sectionAlphaRange" type="range" min="0" max="80" value="34" />
+      </div>
+      <div class="modal-actions">
+        <button class="reset-btn" id="resetBgBtn" type="button">Default BG</button>
+        <button class="theme-btn" id="closeBgModalBtn" type="button">Close</button>
+        <button class="add-card-btn" id="saveBgBtn" type="button">Apply BG</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>AGO'S BLACKHOLE DOMAIN — Experimental Build v0.5 (Live BG Customizer + Translucent Layers)</footer>
 
   <script>
     const ACCOUNTS = {
@@ -351,6 +388,14 @@
     };
     const STORAGE_KEY = "agos_bhd_live_draft_v1";
     const SESSION_KEY = "agos_bhd_active_user_v1";
+    const BG_KEY = "agos_bhd_bg_config_v1";
+    const DEFAULT_BG = {
+      mobile: "bg-mobile.jpg",
+      desktop: "bg-desktop.jpg",
+      cardAlpha: 72,
+      sectionAlpha: 34
+    };
+
     const htmlEl = document.documentElement;
     const toggleBtn = document.getElementById("themeToggle");
     const authGate = document.getElementById("authGate");
@@ -363,11 +408,32 @@
     const adminToggle = document.getElementById("adminToggle");
     const modal = document.getElementById("editorModal");
     const form = document.getElementById("editorForm");
+    const bgModal = document.getElementById("bgModal");
     let editContext = null;
 
     function safeGet(k) { try { return localStorage.getItem(k); } catch { return null; } }
     function safeSet(k, v) { try { localStorage.setItem(k, v); } catch {} }
     function safeRemove(k) { try { localStorage.removeItem(k); } catch {} }
+
+    function getBgConfig() {
+      try {
+        const parsed = JSON.parse(safeGet(BG_KEY) || "null");
+        return { ...DEFAULT_BG, ...(parsed || {}) };
+      } catch {
+        return { ...DEFAULT_BG };
+      }
+    }
+
+    function applyBgConfig(cfg) {
+      const mUrl = (cfg.mobile || DEFAULT_BG.mobile).trim().replace(/"/g, "");
+      const dUrl = (cfg.desktop || DEFAULT_BG.desktop).trim().replace(/"/g, "");
+      htmlEl.style.setProperty("--bg-mobile-url", `url("${mUrl}")`);
+      htmlEl.style.setProperty("--bg-desktop-url", `url("${dUrl}")`);
+      htmlEl.style.setProperty("--card-alpha", `${cfg.cardAlpha}%`);
+      htmlEl.style.setProperty("--section-alpha", `${cfg.sectionAlpha}%`);
+    }
+
+    applyBgConfig(getBgConfig());
 
     const savedDraft = safeGet(STORAGE_KEY);
     if (savedDraft) document.querySelector(".layout").innerHTML = savedDraft;
@@ -431,6 +497,54 @@
       adminToggle.classList.toggle("active", on);
       adminToggle.textContent = on ? "✅ Editing ON" : "👁️ Preview Mode";
       if (on) attachAdminControls();
+    });
+
+    // Background Customizer Modal Controls
+    const cardAlphaRange = document.getElementById("cardAlphaRange");
+    const sectionAlphaRange = document.getElementById("sectionAlphaRange");
+    const cardAlphaVal = document.getElementById("cardAlphaVal");
+    const sectionAlphaVal = document.getElementById("sectionAlphaVal");
+
+    cardAlphaRange.addEventListener("input", () => { cardAlphaVal.textContent = cardAlphaRange.value; });
+    sectionAlphaRange.addEventListener("input", () => { sectionAlphaVal.textContent = sectionAlphaRange.value; });
+
+    document.getElementById("openBgModalBtn").addEventListener("click", () => {
+      const cfg = getBgConfig();
+      document.getElementById("bgMobileInp").value = cfg.mobile;
+      document.getElementById("bgDesktopInp").value = cfg.desktop;
+      cardAlphaRange.value = cfg.cardAlpha;
+      sectionAlphaRange.value = cfg.sectionAlpha;
+      cardAlphaVal.textContent = cfg.cardAlpha;
+      sectionAlphaVal.textContent = cfg.sectionAlpha;
+      bgModal.classList.add("open");
+    });
+
+    document.getElementById("closeBgModalBtn").addEventListener("click", () => {
+      applyBgConfig(getBgConfig());
+      bgModal.classList.remove("open");
+    });
+
+    document.getElementById("resetBgBtn").addEventListener("click", () => {
+      safeRemove(BG_KEY);
+      applyBgConfig(DEFAULT_BG);
+      document.getElementById("bgMobileInp").value = DEFAULT_BG.mobile;
+      document.getElementById("bgDesktopInp").value = DEFAULT_BG.desktop;
+      cardAlphaRange.value = DEFAULT_BG.cardAlpha;
+      sectionAlphaRange.value = DEFAULT_BG.sectionAlpha;
+      cardAlphaVal.textContent = DEFAULT_BG.cardAlpha;
+      sectionAlphaVal.textContent = DEFAULT_BG.sectionAlpha;
+    });
+
+    document.getElementById("saveBgBtn").addEventListener("click", () => {
+      const cfg = {
+        mobile: document.getElementById("bgMobileInp").value.trim() || DEFAULT_BG.mobile,
+        desktop: document.getElementById("bgDesktopInp").value.trim() || DEFAULT_BG.desktop,
+        cardAlpha: Number(cardAlphaRange.value),
+        sectionAlpha: Number(sectionAlphaRange.value)
+      };
+      safeSet(BG_KEY, JSON.stringify(cfg));
+      applyBgConfig(cfg);
+      bgModal.classList.remove("open");
     });
 
     function attachAdminControls() {
@@ -534,17 +648,27 @@
     }
 
     document.getElementById("resetLocalBtn").addEventListener("click", () => {
-      if (confirm("Reset local changes?")) { safeRemove(STORAGE_KEY); location.reload(); }
+      if (confirm("Reset local changes?")) {
+        safeRemove(STORAGE_KEY);
+        safeRemove(BG_KEY);
+        location.reload();
+      }
     });
 
     document.getElementById("copyHtmlBtn").addEventListener("click", async () => {
+      const cfg = getBgConfig();
       const d = document.documentElement.cloneNode(true);
+      d.style.setProperty("--bg-mobile-url", `url("${cfg.mobile}")`);
+      d.style.setProperty("--bg-desktop-url", `url("${cfg.desktop}")`);
+      d.style.setProperty("--card-alpha", `${cfg.cardAlpha}%`);
+      d.style.setProperty("--section-alpha", `${cfg.sectionAlpha}%`);
       d.querySelector("body").classList.remove("is-admin");
       d.querySelector("#authGate")?.classList.remove("hidden");
       d.querySelector("#userBadge")?.classList.remove("visible");
       if (d.querySelector("#authActionBtn")) d.querySelector("#authActionBtn").textContent = "Sign In";
       d.querySelectorAll(".card-admin-tools").forEach((el) => el.remove());
       d.querySelector("#editorModal")?.classList.remove("open");
+      d.querySelector("#bgModal")?.classList.remove("open");
       const full = "<!DOCTYPE html>\n" + d.outerHTML;
       try { await navigator.clipboard.writeText(full); alert("Updated HTML copied!"); }
       catch { prompt("Copy code:", full); }
