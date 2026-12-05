@@ -81,7 +81,7 @@
       width: 100%; background-color: transparent; color: var(--text-main);
       border: 1px solid var(--border); padding: 10px; border-radius: 10px; font-size: 0.88rem; font-weight: 600; cursor: pointer;
     }
-    header {
+        header {
       position: sticky; top: 0; z-index: 50; backdrop-filter: blur(14px);
       background-color: color-mix(in srgb, var(--bg-main) 72%, transparent);
       border-bottom: 1px solid var(--border); padding: 14px 20px;
@@ -296,8 +296,7 @@
           <div class="card"><div><h3>Milestone & Release Log</h3><p>Track upcoming chapters, art drops, and studio updates in one place.</p></div><div class="card-footer"><span class="tag">Updates</span></div></div>
         </div>
       </section>
-
-      <section id="support-us">
+            <section id="support-us">
         <div class="section-header">
           <h2 class="section-title">SUPPORT US</h2>
           <button class="add-card-btn admin-only" data-section="support-us" type="button">+ Add Card</button>
@@ -402,327 +401,345 @@
   <footer>AGO'S BLACKHOLE DOMAIN — Experimental Build v0.6 (Gallery Picker + Live BG Customizer)</footer>
 
   <script>
-    const ACCOUNTS = {
-      "ago": { pass: "agos2026", displayName: "AGO", role: "Owner" },
-      "team": { pass: "team2026", displayName: "Team Member", role: "Editor" }
-    };
-    const STORAGE_KEY = "agos_bhd_live_draft_v1";
-    const SESSION_KEY = "agos_bhd_active_user_v1";
-    const BG_KEY = "agos_bhd_bg_config_v1";
-    const DEFAULT_BG = {
-      mobile: "bg-mobile.jpg",
-      desktop: "bg-desktop.jpg",
-      cardAlpha: 72,
-      sectionAlpha: 34
-    };
+    (function () {
+      const ACCOUNTS = {
+        "ago": { pass: "agos2026", displayName: "AGO", role: "Owner" },
+        "team": { pass: "team2026", displayName: "Team Member", role: "Editor" }
+      };
+      const STORAGE_KEY = "agos_bhd_live_draft_v1";
+      const SESSION_KEY = "agos_bhd_active_user_v1";
+      const BG_KEY = "agos_bhd_bg_config_v1";
+      const DEFAULT_BG = {
+        mobile: "bg-mobile.jpg",
+        desktop: "bg-desktop.jpg",
+        cardAlpha: 72,
+        sectionAlpha: 34
+      };
 
-    const htmlEl = document.documentElement;
-    const toggleBtn = document.getElementById("themeToggle");
-    const authGate = document.getElementById("authGate");
-    const loginUserInp = document.getElementById("loginUser");
-    const loginPassInp = document.getElementById("loginPass");
-    const doLoginBtn = document.getElementById("doLoginBtn");
-    const authError = document.getElementById("authError");
-    const userBadge = document.getElementById("userBadge");
-    const authActionBtn = document.getElementById("authActionBtn");
-    const adminToggle = document.getElementById("adminToggle");
-    const modal = document.getElementById("editorModal");
-    const form = document.getElementById("editorForm");
-    const bgModal = document.getElementById("bgModal");
-    const galleryPickerInput = document.getElementById("galleryPickerInput");
-    let editContext = null;
-    let galleryTargetInputId = null;
+      const htmlEl = document.documentElement;
+      const toggleBtn = document.getElementById("themeToggle");
+      const authGate = document.getElementById("authGate");
+      const loginUserInp = document.getElementById("loginUser");
+      const loginPassInp = document.getElementById("loginPass");
+      const doLoginBtn = document.getElementById("doLoginBtn");
+      const authError = document.getElementById("authError");
+      const userBadge = document.getElementById("userBadge");
+      const authActionBtn = document.getElementById("authActionBtn");
+      const adminToggle = document.getElementById("adminToggle");
+      const modal = document.getElementById("editorModal");
+      const form = document.getElementById("editorForm");
+      const bgModal = document.getElementById("bgModal");
+      const galleryPickerInput = document.getElementById("galleryPickerInput");
+      let editContext = null;
+      let galleryTargetInputId = null;
 
-    function safeGet(k) { try { return localStorage.getItem(k); } catch { return null; } }
-    function safeSet(k, v) { try { localStorage.setItem(k, v); } catch {} }
-    function safeRemove(k) { try { localStorage.removeItem(k); } catch {} }
+      function safeGet(k) { try { return localStorage.getItem(k); } catch { return null; } }
+      function safeSet(k, v) { try { localStorage.setItem(k, v); } catch {} }
+      function safeRemove(k) { try { localStorage.removeItem(k); } catch {} }
 
-    function getBgConfig() {
-      try {
-        const parsed = JSON.parse(safeGet(BG_KEY) || "null");
-        return { ...DEFAULT_BG, ...(parsed || {}) };
-      } catch {
-        return { ...DEFAULT_BG };
-      }
-    }
-
-    function applyBgConfig(cfg) {
-      const mUrl = (cfg.mobile || DEFAULT_BG.mobile).trim().replace(/"/g, "");
-      const dUrl = (cfg.desktop || DEFAULT_BG.desktop).trim().replace(/"/g, "");
-      htmlEl.style.setProperty("--bg-mobile-url", `url("${mUrl}")`);
-      htmlEl.style.setProperty("--bg-desktop-url", `url("${dUrl}")`);
-      htmlEl.style.setProperty("--card-alpha", `${cfg.cardAlpha}%`);
-      htmlEl.style.setProperty("--section-alpha", `${cfg.sectionAlpha}%`);
-    }
-
-    applyBgConfig(getBgConfig());
-
-    const savedDraft = safeGet(STORAGE_KEY);
-    if (savedDraft) document.querySelector(".layout").innerHTML = savedDraft;
-
-    function updateThemeBtn() {
-      toggleBtn.textContent = htmlEl.getAttribute("data-theme") === "dark" ? "☀️ Light Mode" : "🌙 Dark Mode";
-    }
-    toggleBtn.addEventListener("click", () => {
-      htmlEl.setAttribute("data-theme", htmlEl.getAttribute("data-theme") === "dark" ? "light" : "dark");
-      updateThemeBtn();
-    });
-    updateThemeBtn();
-
-    function applyUserSession(userObj) {
-      if (userObj) {
-        safeSet(SESSION_KEY, JSON.stringify(userObj));
-        userBadge.textContent = "👤 " + userObj.displayName;
-        userBadge.classList.add("visible");
-        authActionBtn.textContent = "Sign Out";
-        document.body.classList.add("is-admin");
-        adminToggle.classList.add("active");
-        adminToggle.textContent = "✅ Editing ON";
-        document.getElementById("adminBarText").textContent = "Logged in as " + userObj.displayName + " (" + userObj.role + ")";
-        attachAdminControls();
-        authGate.classList.add("hidden");
-      } else {
-        safeRemove(SESSION_KEY);
-        userBadge.classList.remove("visible");
-        authActionBtn.textContent = "Sign In";
-        document.body.classList.remove("is-admin");
-        adminToggle.classList.remove("active");
-      }
-    }
-
-    const savedSession = safeGet(SESSION_KEY);
-    if (savedSession) { try { applyUserSession(JSON.parse(savedSession)); } catch { safeRemove(SESSION_KEY); } }
-
-    function handleLogin() {
-      const u = loginUserInp.value.trim().toLowerCase();
-      const p = loginPassInp.value.trim();
-      if (!u || !p) { authError.textContent = "Enter username and password."; authError.style.display = "block"; return; }
-      const acc = ACCOUNTS[u];
-      if (acc && acc.pass === p) {
-        authError.style.display = "none"; loginUserInp.value = ""; loginPassInp.value = "";
-        applyUserSession({ username: u, displayName: acc.displayName, role: acc.role });
-      } else {
-        authError.textContent = "Invalid username or password."; authError.style.display = "block";
-      }
-    }
-
-    doLoginBtn.addEventListener("click", handleLogin);
-    loginPassInp.addEventListener("keydown", (e) => { if (e.key === "Enter") handleLogin(); });
-    document.getElementById("continueGuestBtn").addEventListener("click", () => authGate.classList.add("hidden"));
-    authActionBtn.addEventListener("click", () => {
-      if (safeGet(SESSION_KEY)) applyUserSession(null);
-      else { authError.style.display = "none"; authGate.classList.remove("hidden"); }
-    });
-
-    adminToggle.addEventListener("click", () => {
-      const on = document.body.classList.toggle("is-admin");
-      adminToggle.classList.toggle("active", on);
-      adminToggle.textContent = on ? "✅ Editing ON" : "👁️ Preview Mode";
-      if (on) attachAdminControls();
-    });
-
-    // Gallery Picker Helper for Live Preview
-    function openGalleryFor(inputId) {
-      galleryTargetInputId = inputId;
-      galleryPickerInput.value = "";
-      galleryPickerInput.click();
-    }
-
-    galleryPickerInput.addEventListener("change", (e) => {
-      const file = e.target.files?.[0];
-      if (!file || !galleryTargetInputId) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        const targetInp = document.getElementById(galleryTargetInputId);
-        if (targetInp && typeof reader.result === "string") {
-          targetInp.value = reader.result;
-          if (galleryTargetInputId === "bgMobileInp" || galleryTargetInputId === "bgDesktopInp") {
-            applyBgConfig({
-              mobile: document.getElementById("bgMobileInp").value,
-              desktop: document.getElementById("bgDesktopInp").value,
-              cardAlpha: Number(cardAlphaRange.value),
-              sectionAlpha: Number(sectionAlphaRange.value)
-            });
-          }
+      function getBgConfig() {
+        try {
+          const parsed = JSON.parse(safeGet(BG_KEY) || "null");
+          return { ...DEFAULT_BG, ...(parsed || {}) };
+        } catch {
+          return { ...DEFAULT_BG };
         }
-      };
-      reader.readAsDataURL(file);
-    });
+      }
 
-    document.getElementById("pickMobileBgBtn").addEventListener("click", () => openGalleryFor("bgMobileInp"));
-    document.getElementById("pickDesktopBgBtn").addEventListener("click", () => openGalleryFor("bgDesktopInp"));
-    document.getElementById("pickCardImgBtn").addEventListener("click", () => openGalleryFor("inpImg"));
+      function applyBgConfig(cfg) {
+        const mUrl = (cfg.mobile || DEFAULT_BG.mobile).trim().replace(/"/g, "");
+        const dUrl = (cfg.desktop || DEFAULT_BG.desktop).trim().replace(/"/g, "");
+        htmlEl.style.setProperty("--bg-mobile-url", `url("${mUrl}")`);
+        htmlEl.style.setProperty("--bg-desktop-url", `url("${dUrl}")`);
+        htmlEl.style.setProperty("--card-alpha", `${cfg.cardAlpha}%`);
+        htmlEl.style.setProperty("--section-alpha", `${cfg.sectionAlpha}%`);
+      }
 
-    // Background Customizer Modal Controls
-    const cardAlphaRange = document.getElementById("cardAlphaRange");
-    const sectionAlphaRange = document.getElementById("sectionAlphaRange");
-    const cardAlphaVal = document.getElementById("cardAlphaVal");
-    const sectionAlphaVal = document.getElementById("sectionAlphaVal");
-
-    cardAlphaRange.addEventListener("input", () => { cardAlphaVal.textContent = cardAlphaRange.value; });
-    sectionAlphaRange.addEventListener("input", () => { sectionAlphaVal.textContent = sectionAlphaRange.value; });
-
-    document.getElementById("openBgModalBtn").addEventListener("click", () => {
-      const cfg = getBgConfig();
-      document.getElementById("bgMobileInp").value = cfg.mobile;
-      document.getElementById("bgDesktopInp").value = cfg.desktop;
-      cardAlphaRange.value = cfg.cardAlpha;
-      sectionAlphaRange.value = cfg.sectionAlpha;
-      cardAlphaVal.textContent = cfg.cardAlpha;
-      sectionAlphaVal.textContent = cfg.sectionAlpha;
-      bgModal.classList.add("open");
-    });
-
-    document.getElementById("closeBgModalBtn").addEventListener("click", () => {
       applyBgConfig(getBgConfig());
-      bgModal.classList.remove("open");
-    });
 
-    document.getElementById("resetBgBtn").addEventListener("click", () => {
-      safeRemove(BG_KEY);
-      applyBgConfig(DEFAULT_BG);
-      document.getElementById("bgMobileInp").value = DEFAULT_BG.mobile;
-      document.getElementById("bgDesktopInp").value = DEFAULT_BG.desktop;
-      cardAlphaRange.value = DEFAULT_BG.cardAlpha;
-      sectionAlphaRange.value = DEFAULT_BG.sectionAlpha;
-      cardAlphaVal.textContent = DEFAULT_BG.cardAlpha;
-      sectionAlphaVal.textContent = DEFAULT_BG.sectionAlpha;
-    });
+      const savedDraft = safeGet(STORAGE_KEY);
+      if (savedDraft) document.querySelector(".layout").innerHTML = savedDraft;
 
-    document.getElementById("saveBgBtn").addEventListener("click", () => {
-      const cfg = {
-        mobile: document.getElementById("bgMobileInp").value.trim() || DEFAULT_BG.mobile,
-        desktop: document.getElementById("bgDesktopInp").value.trim() || DEFAULT_BG.desktop,
-        cardAlpha: Number(cardAlphaRange.value),
-        sectionAlpha: Number(sectionAlphaRange.value)
-      };
-      safeSet(BG_KEY, JSON.stringify(cfg));
-      applyBgConfig(cfg);
-      bgModal.classList.remove("open");
-    });
-
-    function attachAdminControls() {
-      document.querySelectorAll(".card").forEach((card) => {
-        if (card.querySelector(".card-admin-tools")) return;
-        const t = document.createElement("div");
-        t.className = "card-admin-tools admin-only";
-        t.innerHTML = '<button type="button" class="mini-btn mini-edit">Edit</button><button type="button" class="mini-btn mini-del">×</button>';
-        t.querySelector(".mini-edit").onclick = () => openCardEditor("edit", null, card);
-        t.querySelector(".mini-del").onclick = () => { if (confirm("Delete card?")) { card.remove(); saveDraft(); } };
-        card.appendChild(t);
-      });
-      document.querySelectorAll(".side-slot").forEach((slot) => {
-        if (slot.querySelector(".card-admin-tools")) return;
-        const t = document.createElement("div");
-        t.className = "card-admin-tools admin-only";
-        t.innerHTML = '<button type="button" class="mini-btn mini-edit">Edit</button><button type="button" class="mini-btn mini-del">×</button>';
-        t.querySelector(".mini-edit").onclick = () => openSideEditor("side-edit", slot);
-        t.querySelector(".mini-del").onclick = () => { if (confirm("Delete slot?")) { slot.remove(); saveDraft(); } };
-        slot.appendChild(t);
-      });
-    }
-
-    function openCardEditor(mode, sectionId, cardEl = null) {
-      editContext = { mode, sectionId, targetEl: cardEl };
-      document.getElementById("modalTitle").textContent = mode === "add" ? "Add New Card" : "Edit Card";
-      ["fieldTag", "fieldImg", "fieldLink"].forEach((id) => (document.getElementById(id).style.display = "block"));
-      if (mode === "edit" && cardEl) {
-        document.getElementById("inpTitle").value = cardEl.querySelector("h3")?.textContent || "";
-        document.getElementById("inpDesc").value = cardEl.querySelector("p")?.textContent || "";
-        document.getElementById("inpTag").value = cardEl.querySelector(".tag")?.textContent || "";
-        document.getElementById("inpImg").value = cardEl.querySelector("img.card-img")?.getAttribute("src") || "";
-        document.getElementById("inpLink").value = cardEl.querySelector("a.card-link")?.getAttribute("href") || "";
-      } else form.reset();
-      modal.classList.add("open");
-    }
-
-    function openSideEditor(mode, slotEl = null) {
-      editContext = { mode, targetEl: slotEl };
-      document.getElementById("modalTitle").textContent = mode === "side-add" ? "Add Side Slot" : "Edit Side Slot";
-      ["fieldTag", "fieldImg", "fieldLink"].forEach((id) => (document.getElementById(id).style.display = "none"));
-      if (mode === "side-edit" && slotEl) {
-        document.getElementById("inpTitle").value = slotEl.querySelector("strong")?.textContent || "";
-        document.getElementById("inpDesc").value = slotEl.querySelector("span")?.textContent || "";
-      } else form.reset();
-      modal.classList.add("open");
-    }
-
-    document.querySelectorAll(".add-card-btn[data-section]").forEach((b) => b.addEventListener("click", () => openCardEditor("add", b.dataset.section)));
-    document.getElementById("addSideSlotBtn").addEventListener("click", () => openSideEditor("side-add"));
-    document.getElementById("editHeroBtn").addEventListener("click", () => {
-      editContext = { mode: "hero" };
-      document.getElementById("modalTitle").textContent = "Edit Main Header";
-      ["fieldTag", "fieldImg", "fieldLink"].forEach((id) => (document.getElementById(id).style.display = "none"));
-      document.getElementById("inpTitle").value = document.getElementById("heroTitle").textContent;
-      document.getElementById("inpDesc").value = document.getElementById("heroDesc").textContent.trim();
-      modal.classList.add("open");
-    });
-    document.getElementById("cancelModalBtn").addEventListener("click", () => modal.classList.remove("open"));
-
-    function buildCardHTML(title, desc, tag, img, link) {
-      const imgH = img ? `<img class="card-img" src="${escAttr(img)}" alt="${escAttr(title)}" />` : "";
-      const tagH = tag ? `<span class="tag">${escHTML(tag)}</span>` : `<span></span>`;
-      const linkH = link ? `<a class="card-link" href="${escAttr(link)}" target="_blank" rel="noopener">Open ↗</a>` : "";
-      return `<div>${imgH}<h3>${escHTML(title)}</h3><p>${escHTML(desc)}</p></div><div class="card-footer">${tagH}${linkH}</div>`;
-    }
-
-    form.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const title = document.getElementById("inpTitle").value.trim();
-      const desc = document.getElementById("inpDesc").value.trim();
-      const tag = document.getElementById("inpTag").value.trim();
-      const img = document.getElementById("inpImg").value.trim();
-      const link = document.getElementById("inpLink").value.trim();
-
-      if (editContext.mode === "hero") {
-        document.getElementById("heroTitle").textContent = title;
-        document.getElementById("heroDesc").textContent = desc;
-      } else if (editContext.mode === "add") {
-        const card = document.createElement("div");
-        card.className = "card";
-        card.innerHTML = buildCardHTML(title, desc, tag, img, link);
-        document.getElementById("grid-" + editContext.sectionId).appendChild(card);
-      } else if (editContext.mode === "edit" && editContext.targetEl) {
-        editContext.targetEl.innerHTML = buildCardHTML(title, desc, tag, img, link);
-      } else if (editContext.mode === "side-add") {
-        const slot = document.createElement("div");
-        slot.className = "side-slot";
-        slot.innerHTML = `<strong>${escHTML(title)}</strong><span>${escHTML(desc)}</span>`;
-        document.getElementById("sideSlotsContainer").appendChild(slot);
-      } else if (editContext.mode === "side-edit" && editContext.targetEl) {
-        editContext.targetEl.innerHTML = `<strong>${escHTML(title)}</strong><span>${escHTML(desc)}</span>`;
+      function updateThemeBtn() {
+        toggleBtn.textContent = htmlEl.getAttribute("data-theme") === "dark" ? "☀️ Light Mode" : "🌙 Dark Mode";
       }
-      attachAdminControls(); saveDraft(); modal.classList.remove("open");
-    });
+      toggleBtn.addEventListener("click", () => {
+        htmlEl.setAttribute("data-theme", htmlEl.getAttribute("data-theme") === "dark" ? "light" : "dark");
+        updateThemeBtn();
+      });
+      updateThemeBtn();
 
-    function saveDraft() {
-      const c = document.querySelector(".layout").cloneNode(true);
-      c.querySelectorAll(".card-admin-tools").forEach((el) => el.remove());
-      safeSet(STORAGE_KEY, c.innerHTML);
-    }
+      function applyUserSession(userObj) {
+        if (userObj) {
+          safeSet(SESSION_KEY, JSON.stringify(userObj));
+          userBadge.textContent = "👤 " + userObj.displayName;
+          userBadge.classList.add("visible");
+          authActionBtn.textContent = "Sign Out";
+          document.body.classList.add("is-admin");
+          adminToggle.classList.add("active");
+          adminToggle.textContent = "✅ Editing ON";
+          document.getElementById("adminBarText").textContent = "Logged in as " + userObj.displayName + " (" + userObj.role + ")";
+          attachAdminControls();
+          authGate.classList.add("hidden");
+        } else {
+          safeRemove(SESSION_KEY);
+          userBadge.classList.remove("visible");
+          authActionBtn.textContent = "Sign In";
+          document.body.classList.remove("is-admin");
+          adminToggle.classList.remove("active");
+        }
+      }
 
-    document.getElementById("resetLocalBtn").addEventListener("click", () => {
-      if (confirm("Reset local changes?")) {
-        safeRemove(STORAGE_KEY);
+      const savedSession = safeGet(SESSION_KEY);
+      if (savedSession) {
+        try { applyUserSession(JSON.parse(savedSession)); } catch { safeRemove(SESSION_KEY); }
+      }
+
+      function handleLogin() {
+        const u = (loginUserInp.value || "").trim().toLowerCase();
+        const p = (loginPassInp.value || "").trim();
+        if (!u || !p) {
+          authError.textContent = "Enter username and password.";
+          authError.style.display = "block";
+          return;
+        }
+        const acc = ACCOUNTS[u];
+        if (acc && acc.pass === p) {
+          authError.style.display = "none";
+          loginUserInp.value = "";
+          loginPassInp.value = "";
+          applyUserSession({ username: u, displayName: acc.displayName, role: acc.role });
+        } else {
+          authError.textContent = "Invalid username or password.";
+          authError.style.display = "block";
+        }
+      }
+
+      doLoginBtn.addEventListener("click", handleLogin);
+      loginPassInp.addEventListener("keydown", (e) => { if (e.key === "Enter") handleLogin(); });
+      document.getElementById("continueGuestBtn").addEventListener("click", () => authGate.classList.add("hidden"));
+      authActionBtn.addEventListener("click", () => {
+        if (safeGet(SESSION_KEY)) applyUserSession(null);
+        else { authError.style.display = "none"; authGate.classList.remove("hidden"); }
+      });
+
+      adminToggle.addEventListener("click", () => {
+        const on = document.body.classList.toggle("is-admin");
+        adminToggle.classList.toggle("active", on);
+        adminToggle.textContent = on ? "✅ Editing ON" : "👁️ Preview Mode";
+        if (on) attachAdminControls();
+      });
+
+      function openGalleryFor(inputId) {
+        galleryTargetInputId = inputId;
+        galleryPickerInput.value = "";
+        galleryPickerInput.click();
+      }
+
+      galleryPickerInput.addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file || !galleryTargetInputId) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const targetInp = document.getElementById(galleryTargetInputId);
+          if (targetInp && typeof reader.result === "string") {
+            targetInp.value = reader.result;
+            if (galleryTargetInputId === "bgMobileInp" || galleryTargetInputId === "bgDesktopInp") {
+              applyBgConfig({
+                mobile: document.getElementById("bgMobileInp").value,
+                desktop: document.getElementById("bgDesktopInp").value,
+                cardAlpha: Number(cardAlphaRange.value),
+                sectionAlpha: Number(sectionAlphaRange.value)
+              });
+            }
+          }
+        };
+        reader.readAsDataURL(file);
+      });
+
+      document.getElementById("pickMobileBgBtn").addEventListener("click", () => openGalleryFor("bgMobileInp"));
+      document.getElementById("pickDesktopBgBtn").addEventListener("click", () => openGalleryFor("bgDesktopInp"));
+      document.getElementById("pickCardImgBtn").addEventListener("click", () => openGalleryFor("inpImg"));
+
+      const cardAlphaRange = document.getElementById("cardAlphaRange");
+      const sectionAlphaRange = document.getElementById("sectionAlphaRange");
+      const cardAlphaVal = document.getElementById("cardAlphaVal");
+      const sectionAlphaVal = document.getElementById("sectionAlphaVal");
+
+      cardAlphaRange.addEventListener("input", () => { cardAlphaVal.textContent = cardAlphaRange.value; });
+      sectionAlphaRange.addEventListener("input", () => { sectionAlphaVal.textContent = sectionAlphaRange.value; });
+
+      document.getElementById("openBgModalBtn").addEventListener("click", () => {
+        const cfg = getBgConfig();
+        document.getElementById("bgMobileInp").value = cfg.mobile;
+        document.getElementById("bgDesktopInp").value = cfg.desktop;
+        cardAlphaRange.value = cfg.cardAlpha;
+        sectionAlphaRange.value = cfg.sectionAlpha;
+        cardAlphaVal.textContent = cfg.cardAlpha;
+        sectionAlphaVal.textContent = cfg.sectionAlpha;
+        bgModal.classList.add("open");
+      });
+
+      document.getElementById("closeBgModalBtn").addEventListener("click", () => {
+        applyBgConfig(getBgConfig());
+        bgModal.classList.remove("open");
+      });
+
+      document.getElementById("resetBgBtn").addEventListener("click", () => {
         safeRemove(BG_KEY);
-        location.reload();
-      }
-    });
+        applyBgConfig(DEFAULT_BG);
+        document.getElementById("bgMobileInp").value = DEFAULT_BG.mobile;
+        document.getElementById("bgDesktopInp").value = DEFAULT_BG.desktop;
+        cardAlphaRange.value = DEFAULT_BG.cardAlpha;
+        sectionAlphaRange.value = DEFAULT_BG.sectionAlpha;
+        cardAlphaVal.textContent = DEFAULT_BG.cardAlpha;
+        sectionAlphaVal.textContent = DEFAULT_BG.sectionAlpha;
+      });
 
-    document.getElementById("copyHtmlBtn").addEventListener("click", async () => {
-      const cfg = getBgConfig();
-      const d = document.documentElement.cloneNode(true);
-      const exportMobile = cfg.mobile.startsWith("data:") ? DEFAULT_BG.mobile : cfg.mobile;
-      const exportDesktop = cfg.desktop.startsWith("data:") ? DEFAULT_BG.desktop : cfg.desktop;
-      d.style.setProperty("--bg-mobile-url", `url("${exportMobile}")`);
-      d.style.setProperty("--bg-desktop-url", `url("${exportDesktop}")`);
-      d.style.setProperty("--card-alpha", `${cfg.cardAlpha}%`);
-      d.style.setProperty("--section-alpha", `${cfg.sectionAlpha}%`);
-      d.querySelector("body").classList.remove("is-admin");
-      d.querySelector("#authGate")?.classList.remove("hidden");
-      d.querySelector("#userBadge")?.classList.remove("visible");
-      if (d.querySelector("#authActionBtn")) d.querySelector("#authActionBtn").textContent = "Sign In";
-      d.querySelectorAll(".card-admin-tools").forEach((el) => el.remove());
-      d.querySelector("#editorModal")?.classList.remove("open");
-      d.querySelector("#bgModal")?.classList.remove("open");
-      const full = "<!DOCTYPE html>\n" +
+      document.getElementById("saveBgBtn").addEventListener("click", () => {
+        const cfg = {
+          mobile: document.getElementById("bgMobileInp").value.trim() || DEFAULT_BG.mobile,
+          desktop: document.getElementById("bgDesktopInp").value.trim() || DEFAULT_BG.desktop,
+          cardAlpha: Number(cardAlphaRange.value),
+          sectionAlpha: Number(sectionAlphaRange.value)
+        };
+        safeSet(BG_KEY, JSON.stringify(cfg));
+        applyBgConfig(cfg);
+        bgModal.classList.remove("open");
+      });
+
+      function attachAdminControls() {
+        document.querySelectorAll(".card").forEach((card) => {
+          if (card.querySelector(".card-admin-tools")) return;
+          const t = document.createElement("div");
+          t.className = "card-admin-tools admin-only";
+          t.innerHTML = '<button type="button" class="mini-btn mini-edit">Edit</button><button type="button" class="mini-btn mini-del">×</button>';
+          t.querySelector(".mini-edit").onclick = () => openCardEditor("edit", null, card);
+          t.querySelector(".mini-del").onclick = () => { if (confirm("Delete card?")) { card.remove(); saveDraft(); } };
+          card.appendChild(t);
+        });
+        document.querySelectorAll(".side-slot").forEach((slot) => {
+          if (slot.querySelector(".card-admin-tools")) return;
+          const t = document.createElement("div");
+          t.className = "card-admin-tools admin-only";
+          t.innerHTML = '<button type="button" class="mini-btn mini-edit">Edit</button><button type="button" class="mini-btn mini-del">×</button>';
+          t.querySelector(".mini-edit").onclick = () => openSideEditor("side-edit", slot);
+          t.querySelector(".mini-del").onclick = () => { if (confirm("Delete slot?")) { slot.remove(); saveDraft(); } };
+          slot.appendChild(t);
+        });
+      }
+
+      function openCardEditor(mode, sectionId, cardEl = null) {
+        editContext = { mode, sectionId, targetEl: cardEl };
+        document.getElementById("modalTitle").textContent = mode === "add" ? "Add New Card" : "Edit Card";
+        ["fieldTag", "fieldImg", "fieldLink"].forEach((id) => (document.getElementById(id).style.display = "block"));
+        if (mode === "edit" && cardEl) {
+          document.getElementById("inpTitle").value = cardEl.querySelector("h3")?.textContent || "";
+          document.getElementById("inpDesc").value = cardEl.querySelector("p")?.textContent || "";
+          document.getElementById("inpTag").value = cardEl.querySelector(".tag")?.textContent || "";
+          document.getElementById("inpImg").value = cardEl.querySelector("img.card-img")?.getAttribute("src") || "";
+          document.getElementById("inpLink").value = cardEl.querySelector("a.card-link")?.getAttribute("href") || "";
+        } else form.reset();
+        modal.classList.add("open");
+      }
+
+      function openSideEditor(mode, slotEl = null) {
+        editContext = { mode, targetEl: slotEl };
+        document.getElementById("modalTitle").textContent = mode === "side-add" ? "Add Side Slot" : "Edit Side Slot";
+        ["fieldTag", "fieldImg", "fieldLink"].forEach((id) => (document.getElementById(id).style.display = "none"));
+        if (mode === "side-edit" && slotEl) {
+          document.getElementById("inpTitle").value = slotEl.querySelector("strong")?.textContent || "";
+          document.getElementById("inpDesc").value = slotEl.querySelector("span")?.textContent || "";
+        } else form.reset();
+        modal.classList.add("open");
+      }
+
+      document.querySelectorAll(".add-card-btn[data-section]").forEach((b) => b.addEventListener("click", () => openCardEditor("add", b.dataset.section)));
+      document.getElementById("addSideSlotBtn").addEventListener("click", () => openSideEditor("side-add"));
+      document.getElementById("editHeroBtn").addEventListener("click", () => {
+        editContext = { mode: "hero" };
+        document.getElementById("modalTitle").textContent = "Edit Main Header";
+        ["fieldTag", "fieldImg", "fieldLink"].forEach((id) => (document.getElementById(id).style.display = "none"));
+        document.getElementById("inpTitle").value = document.getElementById("heroTitle").textContent;
+        document.getElementById("inpDesc").value = document.getElementById("heroDesc").textContent.trim();
+        modal.classList.add("open");
+      });
+      document.getElementById("cancelModalBtn").addEventListener("click", () => modal.classList.remove("open"));
+
+      function buildCardHTML(title, desc, tag, img, link) {
+        const imgH = img ? `<img class="card-img" src="${escAttr(img)}" alt="${escAttr(title)}" />` : "";
+        const tagH = tag ? `<span class="tag">${escHTML(tag)}</span>` : `<span></span>`;
+        const linkH = link ? `<a class="card-link" href="${escAttr(link)}" target="_blank" rel="noopener">Open ↗</a>` : "";
+        return `<div>${imgH}<h3>${escHTML(title)}</h3><p>${escHTML(desc)}</p></div><div class="card-footer">${tagH}${linkH}</div>`;
+      }
+
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const title = document.getElementById("inpTitle").value.trim();
+        const desc = document.getElementById("inpDesc").value.trim();
+        const tag = document.getElementById("inpTag").value.trim();
+        const img = document.getElementById("inpImg").value.trim();
+        const link = document.getElementById("inpLink").value.trim();
+
+        if (editContext.mode === "hero") {
+          document.getElementById("heroTitle").textContent = title;
+          document.getElementById("heroDesc").textContent = desc;
+        } else if (editContext.mode === "add") {
+          const card = document.createElement("div");
+          card.className = "card";
+          card.innerHTML = buildCardHTML(title, desc, tag, img, link);
+          document.getElementById("grid-" + editContext.sectionId).appendChild(card);
+        } else if (editContext.mode === "edit" && editContext.targetEl) {
+          editContext.targetEl.innerHTML = buildCardHTML(title, desc, tag, img, link);
+        } else if (editContext.mode === "side-add") {
+          const slot = document.createElement("div");
+          slot.className = "side-slot";
+          slot.innerHTML = `<strong>${escHTML(title)}</strong><span>${escHTML(desc)}</span>`;
+          document.getElementById("sideSlotsContainer").appendChild(slot);
+        } else if (editContext.mode === "side-edit" && editContext.targetEl) {
+          editContext.targetEl.innerHTML = `<strong>${escHTML(title)}</strong><span>${escHTML(desc)}</span>`;
+        }
+        attachAdminControls(); saveDraft(); modal.classList.remove("open");
+      });
+
+      function saveDraft() {
+        const c = document.querySelector(".layout").cloneNode(true);
+        c.querySelectorAll(".card-admin-tools").forEach((el) => el.remove());
+        safeSet(STORAGE_KEY, c.innerHTML);
+      }
+
+      document.getElementById("resetLocalBtn").addEventListener("click", () => {
+        if (confirm("Reset local changes?")) {
+          safeRemove(STORAGE_KEY);
+          safeRemove(BG_KEY);
+          location.reload();
+        }
+      });
+
+      document.getElementById("copyHtmlBtn").addEventListener("click", async () => {
+        const cfg = getBgConfig();
+        const d = document.documentElement.cloneNode(true);
+        const exportMobile = cfg.mobile.startsWith("data:") ? DEFAULT_BG.mobile : cfg.mobile;
+        const exportDesktop = cfg.desktop.startsWith("data:") ? DEFAULT_BG.desktop : cfg.desktop;
+        d.style.setProperty("--bg-mobile-url", `url("${exportMobile}")`);
+        d.style.setProperty("--bg-desktop-url", `url("${exportDesktop}")`);
+        d.style.setProperty("--card-alpha", `${cfg.cardAlpha}%`);
+        d.style.setProperty("--section-alpha", `${cfg.sectionAlpha}%`);
+        d.querySelector("body").classList.remove("is-admin");
+        d.querySelector("#authGate")?.classList.remove("hidden");
+        d.querySelector("#userBadge")?.classList.remove("visible");
+        if (d.querySelector("#authActionBtn")) d.querySelector("#authActionBtn").textContent = "Sign In";
+        d.querySelectorAll(".card-admin-tools").forEach((el) => el.remove());
+        d.querySelector("#editorModal")?.classList.remove("open");
+        d.querySelector("#bgModal")?.classList.remove("open");
+        const full = "<!DOCTYPE html>\n" + d.outerHTML;
+        try { await navigator.clipboard.writeText(full); alert("Updated HTML copied!"); }
+        catch { prompt("Copy code:", full); }
+      });
+
+      function escHTML(s) { return s.replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m])); }
+      function escAttr(s) { return s.replace(/"/g, "&quot;"); }
+    })();
+  </script>
+</body>
+</html>
