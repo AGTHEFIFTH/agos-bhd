@@ -47,8 +47,8 @@
       background-size: cover; background-position: center top; background-attachment: fixed;
       color: var(--text-main); line-height: 1.6;
       transition: background-color 0.25s ease, color 0.25s ease;
-        }
-        .auth-gate {
+    }
+    .auth-gate {
       position: fixed; inset: 0; z-index: 200;
       background: radial-gradient(circle at top, var(--accent-soft), var(--bg-main) 65%);
       backdrop-filter: blur(14px); display: flex; align-items: center; justify-content: center; padding: 18px;
@@ -80,7 +80,11 @@
       width: 100%; background-color: transparent; color: var(--text-main);
       border: 1px solid var(--border); padding: 10px; border-radius: 10px; font-size: 0.88rem; font-weight: 600; cursor: pointer;
     }
-        header {
+    .cache-fix-btn {
+      width: 100%; background-color: transparent; color: var(--text-muted);
+      border: none; padding: 6px; font-size: 0.76rem; text-decoration: underline; cursor: pointer; margin-top: 8px;
+    }
+    header {
       position: sticky; top: 0; z-index: 50; backdrop-filter: blur(14px);
       background-color: color-mix(in srgb, var(--bg-main) 78%, transparent);
       border-bottom: 1px solid var(--border); padding: 12px 18px;
@@ -110,7 +114,7 @@
     .top-expand-btn { display: none; background-color: var(--accent-soft); color: var(--accent); }
     header.is-compact .top-expand-btn { display: inline-flex; align-items: center; gap: 4px; }
     .admin-btn.active { background-color: var(--accent); color: #fff; border-color: var(--accent); }
-        .layout { display: grid; grid-template-columns: 245px 1fr 260px; min-height: calc(100vh - 64px); align-items: start; }
+    .layout { display: grid; grid-template-columns: 245px 1fr 260px; min-height: calc(100vh - 64px); align-items: start; }
     aside.profile-rail {
       background-color: color-mix(in srgb, var(--bg-sidebar) 76%, transparent); backdrop-filter: blur(10px);
       border-right: 1px solid var(--border); padding: 20px 16px; position: sticky; top: 64px; min-height: calc(100vh - 64px);
@@ -142,7 +146,7 @@
     }
     .hero h1 { font-size: clamp(1.55rem, 3.4vw, 2.3rem); margin-bottom: 8px; }
     .hero p { color: var(--text-muted); max-width: 680px; }
-        section {
+    section {
       margin-bottom: 36px; scroll-margin-top: 84px;
       background-color: color-mix(in srgb, var(--bg-card) var(--section-alpha), transparent);
       backdrop-filter: blur(4px); border: 1px solid var(--border); border-radius: var(--radius-card); padding: 20px;
@@ -171,7 +175,7 @@
     .mini-btn { border: none; border-radius: 6px; padding: 4px 8px; font-size: 0.72rem; font-weight: 600; cursor: pointer; color: #fff; }
     .mini-edit { background-color: var(--accent); }
     .mini-del { background-color: var(--danger); }
-        .admin-bar {
+    .admin-bar {
       position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 90;
       background-color: color-mix(in srgb, var(--bg-card) 92%, transparent); backdrop-filter: blur(12px);
       border: 1px solid var(--accent); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
@@ -259,6 +263,7 @@
       </div>
       <div class="auth-divider">or</div>
       <button class="guest-btn" id="continueGuestBtn" type="button">Continue as Guest</button>
+      <button class="cache-fix-btn" id="clearCacheFixBtn" type="button">Clear Old Cache & Reload</button>
     </div>
   </div>
 
@@ -353,7 +358,7 @@
       </div>
     </aside>
   </div>
-    <input id="galleryPickerInput" type="file" accept="image/*" style="display:none;" />
+  <input id="galleryPickerInput" type="file" accept="image/*" style="display:none;" />
 
   <div class="admin-bar admin-only" id="adminBar">
     <span class="admin-bar-info" id="adminBarText">Signed in — Changes save locally until copied to GitHub.</span>
@@ -428,9 +433,7 @@
   </div>
 
   <footer>AGO'S BLACKHOLE DOMAIN — Build v0.7 (Profile Rail, Compact Top Bar, Control & Full Design)</footer>
-
-  
-       <script>
+  <script>
     (function () {
       const BASE_ACCOUNTS = {
         "ago": { pass: "agos2026", displayName: "AGO", role: "Owner" },
@@ -507,8 +510,7 @@
         box.innerHTML = keys.map((u) => `<div class="acc-list-item"><div><strong>${escHTML(custom[u].displayName)}</strong> <span style="color:var(--accent);">@${escHTML(u)}</span></div><button type="button" class="mini-btn mini-del" data-del-user="${escAttr(u)}">Delete</button></div>`).join("");
         box.querySelectorAll("[data-del-user]").forEach((btn) => { btn.onclick = () => { if (confirm("Delete account @" + btn.dataset.delUser + "?")) deleteCustomAccount(btn.dataset.delUser); }; });
       }
-
-            function switchAuthMode(mode) {
+      function switchAuthMode(mode) {
         authError.style.display = authSuccess.style.display = regError.style.display = "none";
         const reg = mode === "register";
         loginBox.style.display = reg ? "none" : "block";
@@ -594,6 +596,10 @@
       document.getElementById("doRegisterBtn").addEventListener("click", handleRegister);
       regPassInp.addEventListener("keydown", (e) => { if (e.key === "Enter") handleRegister(); });
       document.getElementById("continueGuestBtn").addEventListener("click", () => authGate.classList.add("hidden"));
+      document.getElementById("clearCacheFixBtn").addEventListener("click", () => {
+        [STORAGE_KEY, SESSION_KEY, BG_KEY, CUSTOM_USERS_KEY].forEach(safeRemove);
+        location.reload();
+      });
       authActionBtn.addEventListener("click", () => { if (safeGet(SESSION_KEY)) applyUserSession(null); else { switchAuthMode("login"); authGate.classList.remove("hidden"); } });
 
       adminToggle.addEventListener("click", () => {
@@ -623,8 +629,7 @@
           alert("Settings imported! Reloading..."); location.reload();
         } catch { alert("Invalid JSON format."); }
       });
-
-            function openGalleryFor(inputId) { galleryTargetInputId = inputId; galleryPickerInput.value = ""; galleryPickerInput.click(); }
+      function openGalleryFor(inputId) { galleryTargetInputId = inputId; galleryPickerInput.value = ""; galleryPickerInput.click(); }
       galleryPickerInput.addEventListener("change", (e) => {
         const file = e.target.files && e.target.files[0];
         if (!file || !galleryTargetInputId) return;
@@ -765,5 +770,3 @@
   </script>
 </body>
 </html>
-
-        
