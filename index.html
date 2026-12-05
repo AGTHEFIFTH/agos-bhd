@@ -58,13 +58,10 @@
       align-items: center;
       justify-content: center;
       padding: 18px;
-      transition: opacity 0.25s ease, visibility 0.25s ease;
     }
 
     .auth-gate.hidden {
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
+      display: none !important;
     }
 
     .auth-box {
@@ -103,7 +100,8 @@
 
     .auth-error {
       color: var(--danger);
-      font-size: 0.8rem;
+      font-size: 0.82rem;
+      font-weight: 600;
       margin-bottom: 10px;
       display: none;
     }
@@ -113,17 +111,16 @@
       background-color: var(--accent);
       color: #fff;
       border: none;
-      padding: 11px;
+      padding: 12px;
       border-radius: 10px;
-      font-size: 0.92rem;
+      font-size: 0.95rem;
       font-weight: 700;
       cursor: pointer;
       margin-top: 4px;
-      transition: opacity 0.2s ease;
     }
 
-    .auth-submit:hover {
-      opacity: 0.92;
+    .auth-submit:active {
+      transform: scale(0.99);
     }
 
     .auth-divider {
@@ -131,7 +128,6 @@
       margin: 14px 0;
       font-size: 0.78rem;
       color: var(--text-muted);
-      position: relative;
     }
 
     .guest-btn {
@@ -144,7 +140,6 @@
       font-size: 0.88rem;
       font-weight: 600;
       cursor: pointer;
-      transition: border-color 0.2s ease;
     }
 
     .guest-btn:hover {
@@ -233,11 +228,6 @@
       font-size: 0.85rem;
       font-weight: 600;
       cursor: pointer;
-      transition: 0.2s ease;
-    }
-
-    .theme-btn:hover, .admin-btn:hover, .auth-header-btn:hover {
-      border-color: var(--accent);
     }
 
     .admin-btn.active {
@@ -312,16 +302,10 @@
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 18px;
-      transition: transform 0.2s ease, border-color 0.2s ease;
       position: relative;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-    }
-
-    .card:hover {
-      transform: translateY(-2px);
-      border-color: var(--accent);
     }
 
     .card img.card-img {
@@ -369,11 +353,7 @@
       font-weight: 600;
     }
 
-    .card-link:hover {
-      text-decoration: underline;
-    }
-
-    /* Admin Controls (Hidden by default) */
+    /* Admin Controls */
     .admin-only {
       display: none !important;
     }
@@ -605,18 +585,18 @@
       <h2>Welcome Back</h2>
       <p class="auth-sub">Sign in with your domain account to unlock live editing, or continue as a guest.</p>
 
-      <form id="loginForm">
+      <div id="loginBox">
         <div class="field">
           <label for="loginUser">Username</label>
-          <input id="loginUser" type="text" required placeholder="e.g., AGO" autocomplete="username" />
+          <input id="loginUser" type="text" placeholder="e.g., AGO" autocomplete="username" />
         </div>
         <div class="field">
           <label for="loginPass">Password / PIN</label>
-          <input id="loginPass" type="password" required placeholder="••••••••" autocomplete="current-password" />
+          <input id="loginPass" type="password" placeholder="••••••••" autocomplete="current-password" />
         </div>
         <div class="auth-error" id="authError">Invalid username or password.</div>
-        <button class="auth-submit" type="submit">Sign In</button>
-      </form>
+        <button class="auth-submit" id="doLoginBtn" type="button">Sign In</button>
+      </div>
 
       <div class="auth-divider">or</div>
       <button class="guest-btn" id="continueGuestBtn" type="button">Continue as Guest</button>
@@ -779,4 +759,20 @@
           <div class="card">
             <div>
               <h3>Upcoming Upgrades</h3>
-              <p>Track to
+              <p>Track tools, art standards, and writing/production improvements.</p>
+            </div>
+            <div class="card-footer">
+              <span class="tag">In Progress</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <aside class="side-line" aria-label="Future additions sidebar">
+      <div class="side-title">
+        <span>Side Line // Future Slots</span>
+        <button class="add-card-btn admin-only" id="addSideSlotBtn" type="button">+ Slot</button>
+      </div>
+      <div id="sideSlotsContainer">
+        <di
