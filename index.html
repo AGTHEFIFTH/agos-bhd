@@ -1,4 +1,3 @@
-<script>
 const STORAGE_KEY = "site_custom_state_v1";
 const SESSION_KEY = "ag_site_active_user_v1";
 const BG_KEY = "ag_site_bg_config_v1";
@@ -23,7 +22,6 @@ const authHeading = document.getElementById("authHeading");
 const authSubText = document.getElementById("authSubText");
 const loginBox = document.getElementById("loginBox");
 const registerBox = document.getElementById("registerBox");
-
 const loginUserInp = document.getElementById("loginUserInp");
 const loginPassInp = document.getElementById("loginPassInp");
 const doLoginBtn = document.getElementById("doLoginBtn");
@@ -50,7 +48,6 @@ const bgDesktopInp = document.getElementById("bgDesktopInp");
 const accentColorInp = document.getElementById("accentColorInp");
 const galleryPickerInput = document.getElementById("galleryPickerInput");
 const localAccountsList = document.getElementById("localAccountsList");
-
 function safeGet(k) {
     try { return localStorage.getItem(k); } catch { return null; }
 }
@@ -98,7 +95,6 @@ function expandTopBarAndScroll(ev) {
         window.scrollTo({ top: 0, behavior: "smooth" });
     }
 }
-
 const LIVE_ACCOUNTS = {
     admin: { pass: "admin123", displayName: "Admin", role: "Administrator", canEdit: true },
     member: { pass: "team2026", displayName: "Team Member", role: "Editor", canEdit: true }
@@ -126,7 +122,6 @@ function applyUserSession(userObj) {
 }
 
 applyBgConfig(getBgConfig());
-
 function renderAccountsList() {
     const box = localAccountsList || document.getElementById("localAccountsList");
     if (!box) return;
@@ -180,7 +175,6 @@ if (authSwitchBtn) {
         switchAuthMode(isRegVisible ? "login" : "register");
     });
 }
-
 window.addEventListener("scroll", () => {
     if (!mainHeader) return;
     if (window.scrollY < 40) {
@@ -241,7 +235,6 @@ function deleteCustomAccount(u) {
     safeSet(CUSTOM_USERS_KEY, JSON.stringify(c));
     renderAccountsList();
 }
-      
 const savedSession = safeGet(SESSION_KEY);
 if (savedSession) {
     try {
@@ -339,8 +332,7 @@ function handleRegister() {
         authSuccess.style.display = "block";
     }
 }
-
-      if (doLoginBtn) {
+if (doLoginBtn) {
     doLoginBtn.addEventListener("click", handleLogin);
 }
 if (loginPassInp) {
@@ -381,9 +373,7 @@ if (adminToggle) {
         if (active) attachAdminControls();
     });
 }
-      
-
-      function syncDesignModal(cfg) {
+function syncDesignModal(cfg) {
     if (bgMobileInp) bgMobileInp.value = cfg.mobile;
     if (bgDesktopInp) bgDesktopInp.value = cfg.desktop;
     if (accentColorInp) accentColorInp.value = cfg.accent;
@@ -445,8 +435,7 @@ if (document.getElementById("saveBgBtn")) {
         if (controlPanelModal) controlPanelModal.classList.remove("open");
     });
 }
-
-      let editContext = { mode: null, sectionId: null, targetEl: null };
+let editContext = { mode: null, sectionId: null, targetEl: null };
 
 function attachAdminControls() {
     document.querySelectorAll(".card-admin-tools").forEach((el) => el.remove());
@@ -511,8 +500,7 @@ function openSideEditor(mode, slotEl = null) {
     }
     if (modal) modal.classList.add("open");
 }
-
-      document.querySelectorAll(".add-card-btn").forEach((b) => {
+document.querySelectorAll(".add-card-btn").forEach((b) => {
     b.addEventListener("click", () => openCardEditor("add", b.dataset.section));
 });
 if (document.getElementById("addSideSlotBtn")) {
@@ -586,83 +574,7 @@ if (form) {
         saveDraft();
     });
 }
-
-      document.querySelectorAll(".add-card-btn").forEach((b) => {
-    b.addEventListener("click", () => openCardEditor("add", b.dataset.section));
-});
-if (document.getElementById("addSideSlotBtn")) {
-    document.getElementById("addSideSlotBtn").addEventListener("click", () => openSideEditor("side-add"));
-}
-if (document.getElementById("editHeroBtn")) {
-    document.getElementById("editHeroBtn").addEventListener("click", () => {
-        editContext = { mode: "hero", sectionId: null, targetEl: null };
-        const heroTitle = document.getElementById("heroTitle");
-        const heroSub = document.getElementById("heroSub");
-        const inpTitle = document.getElementById("inpTitle");
-        const inpDesc = document.getElementById("inpDesc");
-        if (inpTitle && heroTitle) inpTitle.value = heroTitle.textContent;
-        if (inpDesc && heroSub) inpDesc.value = heroSub.textContent;
-        if (modal) modal.classList.add("open");
-    });
-}
-if (document.getElementById("elModalBtn")) {
-    document.getElementById("elModalBtn").addEventListener("click", () => {
-        if (modal) modal.classList.remove("open");
-    });
-}
-
-function buildCardHTML(title, desc, tag, img, link) {
-    const imgH = img ? '<img class="card-img" src="' + escAttr(img) + '" alt="">' : "";
-    const tagH = tag ? '<span class="tag">#' + escHTML(tag) + "</span>" : "";
-    const linkH = link ? '<a class="card-link" href="' + escAttr(link) + '">Read More</a>' : "";
-    return "<div>" + imgH + "<h3>" + escHTML(title) + "</h3><p>" + escHTML(desc) + "</p>" + tagH + linkH + "</div>";
-}
-
-if (form) {
-    form.addEventListener("submit", (e) => {
-        e.preventDefault();
-        const title = ((document.getElementById("inpTitle")?.value) || "").trim();
-        const desc = ((document.getElementById("inpDesc")?.value) || "").trim();
-        const tag = ((document.getElementById("inpTag")?.value) || "").trim();
-        const img = ((document.getElementById("inpImg")?.value) || "").trim();
-        const link = ((document.getElementById("inpLink")?.value) || "").trim();
-        if (!title || !desc) {
-            alert("Title and Description are required!");
-            return;
-        }
-        if (editContext.mode === "hero") {
-            const heroTitle = document.getElementById("heroTitle");
-            const heroSub = document.getElementById("heroSub");
-            if (heroTitle) heroTitle.textContent = title;
-            if (heroSub) heroSub.textContent = desc;
-        } else if (editContext.mode === "add" && editContext.sectionId) {
-            const sec = document.querySelector(editContext.sectionId);
-            if (sec) {
-                const c = document.createElement("div");
-                c.className = "card";
-                c.innerHTML = buildCardHTML(title, desc, tag, img, link);
-                sec.appendChild(c);
-            }
-        } else if (editContext.mode === "edit" && editContext.targetEl) {
-            editContext.targetEl.innerHTML = buildCardHTML(title, desc, tag, img, link);
-        } else if (editContext.mode === "side-add") {
-            const sideSlots = document.getElementById("sideSlots");
-            if (sideSlots) {
-                const s = document.createElement("div");
-                s.className = "side-slot";
-                s.innerHTML = "<h3>" + escHTML(title) + "</h3><p>" + escHTML(desc) + "</p>";
-                sideSlots.appendChild(s);
-            }
-        } else if ((editContext.mode === "edit" || editContext.mode === "side-edit") && editContext.targetEl) {
-            editContext.targetEl.innerHTML = "<h3>" + escHTML(title) + "</h3><p>" + escHTML(desc) + "</p>";
-        }
-        if (document.body.classList.contains("is-admin")) attachAdminControls();
-        if (modal) modal.classList.remove("open");
-        saveDraft();
-    });
-}
-
-      function saveDraft() {
+function saveDraft() {
     const layout = document.querySelector(".layout");
     const exportBox = document.getElementById("exportHtmlBtn");
     if (!layout) return;
@@ -701,5 +613,4 @@ function escHTML(s) {
 }
 function escAttr(s) {
     return escHTML(s).replace(/"/g, "&quot;");
-}<script>
-
+}
