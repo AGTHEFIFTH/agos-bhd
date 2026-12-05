@@ -47,6 +47,110 @@
       transition: background-color 0.25s ease, color 0.25s ease;
     }
 
+    /* Welcome Login Gate Overlay */
+    .auth-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: radial-gradient(circle at top, rgba(139, 92, 246, 0.22), var(--bg-main) 65%);
+      backdrop-filter: blur(14px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      transition: opacity 0.25s ease, visibility 0.25s ease;
+    }
+
+    .auth-gate.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .auth-box {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px 24px;
+      width: min(100%, 410px);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+
+    .auth-badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background-color: var(--accent-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .auth-box h2 {
+      font-size: 1.35rem;
+      margin-bottom: 6px;
+      letter-spacing: 0.03em;
+    }
+
+    .auth-box p.auth-sub {
+      color: var(--text-muted);
+      font-size: 0.86rem;
+      margin-bottom: 18px;
+    }
+
+    .auth-error {
+      color: var(--danger);
+      font-size: 0.8rem;
+      margin-bottom: 10px;
+      display: none;
+    }
+
+    .auth-submit {
+      width: 100%;
+      background-color: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 11px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 4px;
+      transition: opacity 0.2s ease;
+    }
+
+    .auth-submit:hover {
+      opacity: 0.92;
+    }
+
+    .auth-divider {
+      text-align: center;
+      margin: 14px 0;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      position: relative;
+    }
+
+    .guest-btn {
+      width: 100%;
+      background-color: transparent;
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      padding: 10px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.2s ease;
+    }
+
+    .guest-btn:hover {
+      border-color: var(--accent);
+    }
+
     /* Top Navigation */
     header {
       position: sticky;
@@ -100,9 +204,27 @@
       display: flex;
       align-items: center;
       gap: 8px;
+      flex-wrap: wrap;
     }
 
-    .theme-btn, .admin-btn {
+    .user-pill {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--border);
+    }
+
+    .user-pill.visible {
+      display: inline-flex;
+    }
+
+    .theme-btn, .admin-btn, .auth-header-btn {
       border: 1px solid var(--border);
       background-color: var(--bg-card);
       color: var(--text-main);
@@ -114,7 +236,7 @@
       transition: 0.2s ease;
     }
 
-    .theme-btn:hover, .admin-btn:hover {
+    .theme-btn:hover, .admin-btn:hover, .auth-header-btn:hover {
       border-color: var(--accent);
     }
 
@@ -476,6 +598,31 @@
   </style>
 </head>
 <body>
+  <!-- Welcome Login Gate -->
+  <div class="auth-gate" id="authGate">
+    <div class="auth-box">
+      <span class="auth-badge">AGO'S BLACKHOLE DOMAIN</span>
+      <h2>Welcome Back</h2>
+      <p class="auth-sub">Sign in with your domain account to unlock live editing, or continue as a guest.</p>
+
+      <form id="loginForm">
+        <div class="field">
+          <label for="loginUser">Username</label>
+          <input id="loginUser" type="text" required placeholder="e.g., AGO" autocomplete="username" />
+        </div>
+        <div class="field">
+          <label for="loginPass">Password / PIN</label>
+          <input id="loginPass" type="password" required placeholder="••••••••" autocomplete="current-password" />
+        </div>
+        <div class="auth-error" id="authError">Invalid username or password.</div>
+        <button class="auth-submit" type="submit">Sign In</button>
+      </form>
+
+      <div class="auth-divider">or</div>
+      <button class="guest-btn" id="continueGuestBtn" type="button">Continue as Guest</button>
+    </div>
+  </div>
+
   <header>
     <div class="brand">AGO'S <span>BLACKHOLE</span> DOMAIN</div>
     <nav>
@@ -486,7 +633,9 @@
       <a href="#team-improvements">OUR TEAM WORK IMPROVEMENTS</a>
     </nav>
     <div class="header-actions">
-      <button class="admin-btn" id="adminToggle" type="button">✏️ Edit Site</button>
+      <span class="user-pill" id="userBadge">👤 AGO</span>
+      <button class="admin-btn admin-only" id="adminToggle" type="button">✅ Editing ON</button>
+      <button class="auth-header-btn" id="authActionBtn" type="button">Sign In</button>
       <button class="theme-btn" id="themeToggle" type="button">☀️ Light Mode</button>
     </div>
   </header>
@@ -630,324 +779,4 @@
           <div class="card">
             <div>
               <h3>Upcoming Upgrades</h3>
-              <p>Track tools, art standards, and writing/production improvements.</p>
-            </div>
-            <div class="card-footer">
-              <span class="tag">In Progress</span>
-            </div>
-          </div>
-        </div>
-      </section>
-    </main>
-
-    <aside class="side-line" aria-label="Future additions sidebar">
-      <div class="side-title">
-        <span>Side Line // Future Slots</span>
-        <button class="add-card-btn admin-only" id="addSideSlotBtn" type="button">+ Slot</button>
-      </div>
-      <div id="sideSlotsContainer">
-        <div class="side-slot">
-          <strong>Slot 01 — Quick Links</strong>
-          <span>Reserved for future quick-jump links, pinned updates, or social badges.</span>
-        </div>
-        <div class="side-slot">
-          <strong>Slot 02 — Live Status</strong>
-          <span>Reserved for current chapter/art progress or active event status.</span>
-        </div>
-        <div class="side-slot">
-          <strong>Slot 03 — Extra Widgets</strong>
-          <span>Reserved for future tools we add as the domain evolves.</span>
-        </div>
-      </div>
-    </aside>
-  </div>
-
-  <!-- Floating Admin Bar -->
-  <div class="admin-bar admin-only" id="adminBar">
-    <span class="admin-bar-info">Edit Mode ON — Changes save locally until you copy updated HTML to GitHub.</span>
-    <div class="admin-bar-actions">
-      <button class="export-btn" id="copyHtmlBtn" type="button">📋 Copy Updated HTML</button>
-      <button class="reset-btn" id="resetLocalBtn" type="button">Reset Draft</button>
-    </div>
-  </div>
-
-  <!-- Add / Edit Modal -->
-  <div class="modal-backdrop" id="editorModal">
-    <div class="modal">
-      <h3 id="modalTitle">Add New Item</h3>
-      <form id="editorForm">
-        <div class="field">
-          <label for="inpTitle">Title</label>
-          <input id="inpTitle" type="text" required placeholder="e.g., Chapter 02 Cover Art" />
-        </div>
-        <div class="field">
-          <label for="inpDesc">Description</label>
-          <textarea id="inpDesc" required placeholder="Write details here..."></textarea>
-        </div>
-        <div class="field" id="fieldTag">
-          <label for="inpTag">Tag / Badge (optional)</label>
-          <input id="inpTag" type="text" placeholder="e.g., New Release" />
-        </div>
-        <div class="field" id="fieldImg">
-          <label for="inpImg">Image URL (optional)</label>
-          <input id="inpImg" type="url" placeholder="https://..." />
-        </div>
-        <div class="field" id="fieldLink">
-          <label for="inpLink">External Link URL (optional)</label>
-          <input id="inpLink" type="url" placeholder="https://..." />
-        </div>
-        <div class="modal-actions">
-          <button class="theme-btn" id="cancelModalBtn" type="button">Cancel</button>
-          <button class="add-card-btn" type="submit">Save</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <footer>
-    AGO'S BLACKHOLE DOMAIN — Experimental Build v0.2 (Live Editor)
-  </footer>
-
-  <script>
-    // Change this PIN to whatever you want!
-    const ADMIN_PIN = "agos2026";
-    const STORAGE_KEY = "agos_bhd_live_draft_v1";
-
-    const htmlEl = document.documentElement;
-    const toggleBtn = document.getElementById("themeToggle");
-    const adminToggle = document.getElementById("adminToggle");
-    const modal = document.getElementById("editorModal");
-    const form = document.getElementById("editorForm");
-
-    let editContext = null; // { mode: 'add'|'edit'|'hero'|'side-add'|'side-edit', sectionId, targetEl }
-
-    function updateButtonLabel() {
-      const isDark = htmlEl.getAttribute("data-theme") === "dark";
-      toggleBtn.textContent = isDark ? "☀️ Light Mode" : "🌙 Dark Mode";
-    }
-
-    toggleBtn.addEventListener("click", () => {
-      const current = htmlEl.getAttribute("data-theme");
-      const next = current === "dark" ? "light" : "dark";
-      htmlEl.setAttribute("data-theme", next);
-      updateButtonLabel();
-    });
-    updateButtonLabel();
-
-    // Admin Mode Toggle
-    adminToggle.addEventListener("click", () => {
-      if (document.body.classList.contains("is-admin")) {
-        document.body.classList.remove("is-admin");
-        adminToggle.classList.remove("active");
-        adminToggle.textContent = "✏️ Edit Site";
-        return;
-      }
-      const pin = prompt("Enter Admin PIN to edit site:");
-      if (pin === ADMIN_PIN) {
-        document.body.classList.add("is-admin");
-        adminToggle.classList.add("active");
-        adminToggle.textContent = "✅ Exit Edit";
-        attachAdminControls();
-      } else if (pin !== null) {
-        alert("Wrong PIN.");
-      }
-    });
-
-    // Attach Edit/Delete buttons to every card and side slot
-    function attachAdminControls() {
-      document.querySelectorAll(".card").forEach((card) => {
-        if (card.querySelector(".card-admin-tools")) return;
-        const tools = document.createElement("div");
-        tools.className = "card-admin-tools admin-only";
-        tools.innerHTML = `
-          <button type="button" class="mini-btn mini-edit">Edit</button>
-          <button type="button" class="mini-btn mini-del">×</button>
-        `;
-        tools.querySelector(".mini-edit").onclick = () => openCardEditor("edit", null, card);
-        tools.querySelector(".mini-del").onclick = () => {
-          if (confirm("Delete this card?")) {
-            card.remove();
-            saveDraft();
-          }
-        };
-        card.appendChild(tools);
-      });
-
-      document.querySelectorAll(".side-slot").forEach((slot) => {
-        if (slot.querySelector(".card-admin-tools")) return;
-        const tools = document.createElement("div");
-        tools.className = "card-admin-tools admin-only";
-        tools.innerHTML = `
-          <button type="button" class="mini-btn mini-edit">Edit</button>
-          <button type="button" class="mini-btn mini-del">×</button>
-        `;
-        tools.querySelector(".mini-edit").onclick = () => openSideEditor("side-edit", slot);
-        tools.querySelector(".mini-del").onclick = () => {
-          if (confirm("Delete this side slot?")) {
-            slot.remove();
-            saveDraft();
-          }
-        };
-        slot.appendChild(tools);
-      });
-    }
-
-    // Open Modal Helpers
-    function openCardEditor(mode, sectionId, cardEl = null) {
-      editContext = { mode, sectionId, targetEl: cardEl };
-      document.getElementById("modalTitle").textContent = mode === "add" ? "Add New Card" : "Edit Card";
-      document.getElementById("fieldTag").style.display = "block";
-      document.getElementById("fieldImg").style.display = "block";
-      document.getElementById("fieldLink").style.display = "block";
-
-      if (mode === "edit" && cardEl) {
-        document.getElementById("inpTitle").value = cardEl.querySelector("h3")?.textContent || "";
-        document.getElementById("inpDesc").value = cardEl.querySelector("p")?.textContent || "";
-        document.getElementById("inpTag").value = cardEl.querySelector(".tag")?.textContent || "";
-        document.getElementById("inpImg").value = cardEl.querySelector("img.card-img")?.src || "";
-        document.getElementById("inpLink").value = cardEl.querySelector("a.card-link")?.href || "";
-      } else {
-        form.reset();
-      }
-      modal.classList.add("open");
-    }
-
-    function openSideEditor(mode, slotEl = null) {
-      editContext = { mode, targetEl: slotEl };
-      document.getElementById("modalTitle").textContent = mode === "side-add" ? "Add Side Slot" : "Edit Side Slot";
-      document.getElementById("fieldTag").style.display = "none";
-      document.getElementById("fieldImg").style.display = "none";
-      document.getElementById("fieldLink").style.display = "none";
-
-      if (mode === "side-edit" && slotEl) {
-        document.getElementById("inpTitle").value = slotEl.querySelector("strong")?.textContent || "";
-        document.getElementById("inpDesc").value = slotEl.querySelector("span")?.textContent || "";
-      } else {
-        form.reset();
-      }
-      modal.classList.add("open");
-    }
-
-    document.querySelectorAll(".add-card-btn[data-section]").forEach((btn) => {
-      btn.addEventListener("click", () => openCardEditor("add", btn.dataset.section));
-    });
-
-    document.getElementById("addSideSlotBtn").addEventListener("click", () => openSideEditor("side-add"));
-
-    document.getElementById("editHeroBtn").addEventListener("click", () => {
-      editContext = { mode: "hero" };
-      document.getElementById("modalTitle").textContent = "Edit Main Header";
-      document.getElementById("fieldTag").style.display = "none";
-      document.getElementById("fieldImg").style.display = "none";
-      document.getElementById("fieldLink").style.display = "none";
-      document.getElementById("inpTitle").value = document.getElementById("heroTitle").textContent;
-      document.getElementById("inpDesc").value = document.getElementById("heroDesc").textContent.trim();
-      modal.classList.add("open");
-    });
-
-    document.getElementById("cancelModalBtn").addEventListener("click", () => modal.classList.remove("open"));
-
-    function buildCardHTML(title, desc, tag, img, link) {
-      const imgHTML = img ? `<img class="card-img" src="${escapeAttr(img)}" alt="${escapeAttr(title)}" />` : "";
-      const tagHTML = tag ? `<span class="tag">${escapeHTML(tag)}</span>` : `<span></span>`;
-      const linkHTML = link ? `<a class="card-link" href="${escapeAttr(link)}" target="_blank" rel="noopener">Open ↗</a>` : "";
-      return `
-        <div>
-          ${imgHTML}
-          <h3>${escapeHTML(title)}</h3>
-          <p>${escapeHTML(desc)}</p>
-        </div>
-        <div class="card-footer">
-          ${tagHTML}
-          ${linkHTML}
-        </div>
-      `;
-    }
-
-    form.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const title = document.getElementById("inpTitle").value.trim();
-      const desc = document.getElementById("inpDesc").value.trim();
-      const tag = document.getElementById("inpTag").value.trim();
-      const img = document.getElementById("inpImg").value.trim();
-      const link = document.getElementById("inpLink").value.trim();
-
-      if (editContext.mode === "hero") {
-        document.getElementById("heroTitle").textContent = title;
-        document.getElementById("heroDesc").textContent = desc;
-      } else if (editContext.mode === "add") {
-        const grid = document.getElementById("grid-" + editContext.sectionId);
-        const card = document.createElement("div");
-        card.className = "card";
-        card.innerHTML = buildCardHTML(title, desc, tag, img, link);
-        grid.appendChild(card);
-      } else if (editContext.mode === "edit" && editContext.targetEl) {
-        editContext.targetEl.innerHTML = buildCardHTML(title, desc, tag, img, link);
-      } else if (editContext.mode === "side-add") {
-        const slot = document.createElement("div");
-        slot.className = "side-slot";
-        slot.innerHTML = `<strong>${escapeHTML(title)}</strong><span>${escapeHTML(desc)}</span>`;
-        document.getElementById("sideSlotsContainer").appendChild(slot);
-      } else if (editContext.mode === "side-edit" && editContext.targetEl) {
-        editContext.targetEl.innerHTML = `<strong>${escapeHTML(title)}</strong><span>${escapeHTML(desc)}</span>`;
-      }
-
-      attachAdminControls();
-      saveDraft();
-      modal.classList.remove("open");
-    });
-
-    // Local Draft Save & Restore
-    function getCleanLayoutHTML() {
-      const clone = document.querySelector(".layout").cloneNode(true);
-      clone.querySelectorAll(".card-admin-tools").forEach((el) => el.remove());
-      return clone.innerHTML;
-    }
-
-    function saveDraft() {
-      localStorage.setItem(STORAGE_KEY, getCleanLayoutHTML());
-    }
-
-    const savedDraft = localStorage.getItem(STORAGE_KEY);
-    if (savedDraft) {
-      document.querySelector(".layout").innerHTML = savedDraft;
-    }
-
-    document.getElementById("resetLocalBtn").addEventListener("click", () => {
-      if (confirm("Discard local browser changes and reload live GitHub version?")) {
-        localStorage.removeItem(STORAGE_KEY);
-        location.reload();
-      }
-    });
-
-    // Copy Full Updated HTML for GitHub Commit
-    document.getElementById("copyHtmlBtn").addEventListener("click", async () => {
-      const docClone = document.documentElement.cloneNode(true);
-      docClone.querySelector("body").classList.remove("is-admin");
-      const btn = docClone.querySelector("#adminToggle");
-      if (btn) {
-        btn.classList.remove("active");
-        btn.textContent = "✏️ Edit Site";
-      }
-      docClone.querySelectorAll(".card-admin-tools").forEach((el) => el.remove());
-      const modalClone = docClone.querySelector("#editorModal");
-      if (modalClone) modalClone.classList.remove("open");
-
-      const fullCode = "<!DOCTYPE html>\n" + docClone.outerHTML;
-      try {
-        await navigator.clipboard.writeText(fullCode);
-        alert("Updated HTML copied! Now open index.html in GitHub, paste it, and commit.");
-      } catch {
-        prompt("Copy the full code below:", fullCode);
-      }
-    });
-
-    function escapeHTML(str) {
-      return str.replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
-    }
-    function escapeAttr(str) {
-      return str.replace(/"/g, "&quot;");
-    }
-  </script>
-</body>
-</html>
+              <p>Track to
