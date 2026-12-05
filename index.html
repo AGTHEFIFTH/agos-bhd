@@ -170,13 +170,19 @@
       z-index: 100; align-items: center; justify-content: center; padding: 16px; overflow-y: auto;
     }
     .modal-backdrop.open { display: flex; }
-    .modal { background-color: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 22px; width: min(100%, 450px); }
+    .modal { background-color: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 22px; width: min(100%, 460px); }
     .modal h3 { margin-bottom: 14px; font-size: 1.1rem; }
     .field { margin-bottom: 12px; }
     .field label { display: block; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 4px; }
     .field input, .field textarea {
       width: 100%; background-color: var(--bg-main); color: var(--text-main);
       border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px; font-family: inherit; font-size: 0.9rem;
+    }
+    .input-row { display: flex; gap: 8px; align-items: center; }
+    .input-row input { flex: 1; }
+    .pick-btn {
+      border: 1px solid var(--border); background-color: var(--accent-soft); color: var(--accent);
+      padding: 9px 11px; border-radius: 8px; font-size: 0.78rem; font-weight: 700; cursor: pointer; white-space: nowrap;
     }
     .field input[type="range"] { padding: 4px 0; cursor: pointer; }
     .field textarea { min-height: 80px; resize: vertical; }
@@ -326,7 +332,9 @@
       </div>
     </aside>
   </div>
-    <div class="admin-bar admin-only" id="adminBar">
+    <input id="galleryPickerInput" type="file" accept="image/*" style="display:none;" />
+
+  <div class="admin-bar admin-only" id="adminBar">
     <span class="admin-bar-info" id="adminBarText">Signed in — Changes save locally until copied to GitHub.</span>
     <div class="admin-bar-actions">
       <button class="bg-settings-btn" id="openBgModalBtn" type="button">🎨 BG Settings</button>
@@ -342,7 +350,13 @@
         <div class="field"><label for="inpTitle">Title</label><input id="inpTitle" type="text" required /></div>
         <div class="field"><label for="inpDesc">Description</label><textarea id="inpDesc" required></textarea></div>
         <div class="field" id="fieldTag"><label for="inpTag">Tag / Badge</label><input id="inpTag" type="text" /></div>
-        <div class="field" id="fieldImg"><label for="inpImg">Image URL</label><input id="inpImg" type="url" /></div>
+        <div class="field" id="fieldImg">
+          <label for="inpImg">Image URL (or pick from Gallery for preview)</label>
+          <div class="input-row">
+            <input id="inpImg" type="text" placeholder="https://... or gallery preview" />
+            <button class="pick-btn" id="pickCardImgBtn" type="button">📁 Gallery</button>
+          </div>
+        </div>
         <div class="field" id="fieldLink"><label for="inpLink">Link URL</label><input id="inpLink" type="url" /></div>
         <div class="modal-actions">
           <button class="theme-btn" id="cancelModalBtn" type="button">Cancel</button>
@@ -356,12 +370,18 @@
     <div class="modal">
       <h3>Background & Transparency Settings</h3>
       <div class="field">
-        <label for="bgMobileInp">Mobile Vertical Background URL</label>
-        <input id="bgMobileInp" type="text" placeholder="bg-mobile.jpg or https://..." />
+        <label for="bgMobileInp">Mobile Vertical Background (URL or Gallery preview)</label>
+        <div class="input-row">
+          <input id="bgMobileInp" type="text" placeholder="bg-mobile.jpg or https://..." />
+          <button class="pick-btn" id="pickMobileBgBtn" type="button">📁 Gallery</button>
+        </div>
       </div>
       <div class="field">
-        <label for="bgDesktopInp">Desktop Horizontal Background URL</label>
-        <input id="bgDesktopInp" type="text" placeholder="bg-desktop.jpg or https://..." />
+        <label for="bgDesktopInp">Desktop Horizontal Background (URL or Gallery preview)</label>
+        <div class="input-row">
+          <input id="bgDesktopInp" type="text" placeholder="bg-desktop.jpg or https://..." />
+          <button class="pick-btn" id="pickDesktopBgBtn" type="button">📁 Gallery</button>
+        </div>
       </div>
       <div class="field">
         <label for="cardAlphaRange">Card Opacity (<span id="cardAlphaVal">72</span>%)</label>
@@ -379,7 +399,7 @@
     </div>
   </div>
 
-  <footer>AGO'S BLACKHOLE DOMAIN — Experimental Build v0.5 (Live BG Customizer + Translucent Layers)</footer>
+  <footer>AGO'S BLACKHOLE DOMAIN — Experimental Build v0.6 (Gallery Picker + Live BG Customizer)</footer>
 
   <script>
     const ACCOUNTS = {
@@ -409,7 +429,9 @@
     const modal = document.getElementById("editorModal");
     const form = document.getElementById("editorForm");
     const bgModal = document.getElementById("bgModal");
+    const galleryPickerInput = document.getElementById("galleryPickerInput");
     let editContext = null;
+    let galleryTargetInputId = null;
 
     function safeGet(k) { try { return localStorage.getItem(k); } catch { return null; } }
     function safeSet(k, v) { try { localStorage.setItem(k, v); } catch {} }
@@ -499,6 +521,38 @@
       if (on) attachAdminControls();
     });
 
+    // Gallery Picker Helper for Live Preview
+    function openGalleryFor(inputId) {
+      galleryTargetInputId = inputId;
+      galleryPickerInput.value = "";
+      galleryPickerInput.click();
+    }
+
+    galleryPickerInput.addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file || !galleryTargetInputId) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const targetInp = document.getElementById(galleryTargetInputId);
+        if (targetInp && typeof reader.result === "string") {
+          targetInp.value = reader.result;
+          if (galleryTargetInputId === "bgMobileInp" || galleryTargetInputId === "bgDesktopInp") {
+            applyBgConfig({
+              mobile: document.getElementById("bgMobileInp").value,
+              desktop: document.getElementById("bgDesktopInp").value,
+              cardAlpha: Number(cardAlphaRange.value),
+              sectionAlpha: Number(sectionAlphaRange.value)
+            });
+          }
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById("pickMobileBgBtn").addEventListener("click", () => openGalleryFor("bgMobileInp"));
+    document.getElementById("pickDesktopBgBtn").addEventListener("click", () => openGalleryFor("bgDesktopInp"));
+    document.getElementById("pickCardImgBtn").addEventListener("click", () => openGalleryFor("inpImg"));
+
     // Background Customizer Modal Controls
     const cardAlphaRange = document.getElementById("cardAlphaRange");
     const sectionAlphaRange = document.getElementById("sectionAlphaRange");
@@ -576,8 +630,8 @@
         document.getElementById("inpTitle").value = cardEl.querySelector("h3")?.textContent || "";
         document.getElementById("inpDesc").value = cardEl.querySelector("p")?.textContent || "";
         document.getElementById("inpTag").value = cardEl.querySelector(".tag")?.textContent || "";
-        document.getElementById("inpImg").value = cardEl.querySelector("img.card-img")?.src || "";
-        document.getElementById("inpLink").value = cardEl.querySelector("a.card-link")?.href || "";
+        document.getElementById("inpImg").value = cardEl.querySelector("img.card-img")?.getAttribute("src") || "";
+        document.getElementById("inpLink").value = cardEl.querySelector("a.card-link")?.getAttribute("href") || "";
       } else form.reset();
       modal.classList.add("open");
     }
@@ -658,8 +712,10 @@
     document.getElementById("copyHtmlBtn").addEventListener("click", async () => {
       const cfg = getBgConfig();
       const d = document.documentElement.cloneNode(true);
-      d.style.setProperty("--bg-mobile-url", `url("${cfg.mobile}")`);
-      d.style.setProperty("--bg-desktop-url", `url("${cfg.desktop}")`);
+      const exportMobile = cfg.mobile.startsWith("data:") ? DEFAULT_BG.mobile : cfg.mobile;
+      const exportDesktop = cfg.desktop.startsWith("data:") ? DEFAULT_BG.desktop : cfg.desktop;
+      d.style.setProperty("--bg-mobile-url", `url("${exportMobile}")`);
+      d.style.setProperty("--bg-desktop-url", `url("${exportDesktop}")`);
       d.style.setProperty("--card-alpha", `${cfg.cardAlpha}%`);
       d.style.setProperty("--section-alpha", `${cfg.sectionAlpha}%`);
       d.querySelector("body").classList.remove("is-admin");
@@ -669,13 +725,4 @@
       d.querySelectorAll(".card-admin-tools").forEach((el) => el.remove());
       d.querySelector("#editorModal")?.classList.remove("open");
       d.querySelector("#bgModal")?.classList.remove("open");
-      const full = "<!DOCTYPE html>\n" + d.outerHTML;
-      try { await navigator.clipboard.writeText(full); alert("Updated HTML copied!"); }
-      catch { prompt("Copy code:", full); }
-    });
-
-    function escHTML(s) { return s.replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m])); }
-    function escAttr(s) { return s.replace(/"/g, "&quot;"); }
-  </script>
-</body>
-</html>
+      const full = "<!DOCTYPE html>\n" +
