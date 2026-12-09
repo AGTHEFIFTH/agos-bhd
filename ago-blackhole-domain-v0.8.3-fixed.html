@@ -1,0 +1,2156 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AGO'S BLACKHOLE DOMAIN</title>
+  <style>
+    :root {
+      --bg-main: #09090d;
+      --bg-card: #12121a;
+      --bg-sidebar: #0b0c12;
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --accent: #8b5cf6;
+      --accent-soft: rgba(139, 92, 246, 0.14);
+      --border: rgba(255, 255, 255, 0.09);
+      --danger: #ef4444;
+      --success: #10b981;
+      --bg-mobile-url: url("bg-mobile.jpg");
+      --bg-desktop-url: url("bg-desktop.jpg");
+      --bg-active-url: var(--bg-mobile-url);
+      --bg-size-mode: cover;
+      --bg-pos-mode: center top;
+      --bg-overlay: rgba(9, 9, 13, 0.52);
+      --banner-bg-image: none;
+      --card-alpha: 72%;
+      --section-alpha: 34%;
+      --radius-card: 14px;
+    }
+    [data-theme="light"] {
+      --bg-main: #f6f7fb;
+      --bg-card: #ffffff;
+      --bg-sidebar: #f1f3f9;
+      --text-main: #111827;
+      --text-muted: #4b5563;
+      --accent: #6d28d9;
+      --accent-soft: rgba(109, 40, 217, 0.1);
+      --border: rgba(17, 24, 39, 0.1);
+      --bg-overlay: rgba(246, 247, 251, 0.58);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; min-width: 0; }
+    html { scroll-behavior: smooth; max-width: 100%; overflow-x: clip; }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      line-height: 1.6;
+      max-width: 100%;
+      overflow-x: clip;
+      position: relative;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    body.drawer-locked {
+      overflow: hidden;
+    }
+
+    .viewport-bg-layer {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      z-index: -1;
+      pointer-events: none;
+      background-color: var(--bg-main);
+      background-image: linear-gradient(var(--bg-overlay), var(--bg-overlay)), var(--bg-active-url);
+      background-size: var(--bg-size-mode);
+      background-position: var(--bg-pos-mode);
+      background-repeat: no-repeat;
+      transform: translateZ(0);
+    }
+    @media (max-width: 980px) {
+      .viewport-bg-layer {
+        background-size: 100% 100%;
+        background-position: center center;
+      }
+    }
+
+    /* Auth Gate */
+    .auth-gate {
+      position: fixed; inset: 0; z-index: 260;
+      background: radial-gradient(circle at top, rgba(139, 92, 246, 0.22), rgba(9, 9, 13, 0.84) 75%);
+      display: flex; align-items: center; justify-content: center; padding: 14px;
+      overflow: hidden;
+      opacity: 1; visibility: visible;
+      transition: opacity 0.2s ease, visibility 0.2s ease;
+    }
+    .auth-gate.hidden {
+      display: none !important;
+      opacity: 0 !important;
+      visibility: hidden !important;
+      pointer-events: none !important;
+    }
+    .auth-box {
+      max-height: 90dvh; overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      background-color: #14141e;
+      border: 1px solid var(--border);
+      border-radius: 20px; padding: 26px 22px; width: min(100%, 410px);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      position: relative; z-index: 265;
+    }
+    [data-theme="light"] .auth-box {
+      background-color: #ffffff;
+    }
+    .pass-wrap {
+      position: relative; display: flex; align-items: center;
+    }
+    .pass-wrap input { padding-right: 60px; }
+    .pass-toggle-btn {
+      position: absolute; right: 8px;
+      background: var(--bg-card); border: 1px solid var(--border);
+      color: var(--text-main); font-size: 0.72rem; font-weight: 700;
+      padding: 4px 8px; border-radius: 6px; cursor: pointer;
+    }
+    .auth-inline-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      margin: -4px 0 10px; font-size: 0.78rem;
+    }
+    .link-text-btn {
+      background: none; border: none; color: var(--accent); font-size: 0.78rem;
+      font-weight: 700; cursor: pointer; text-decoration: underline; padding: 0;
+    }
+    .google-btn {
+      width: 100%; background-color: #ffffff; color: #1f2937;
+      border: 1px solid rgba(0,0,0,0.16); padding: 10px 12px; border-radius: 10px;
+      font-size: 0.88rem; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      margin-bottom: 8px;
+    }
+    .google-btn:hover { background-color: #f9fafb; }
+    .privacy-note {
+      margin-top: 10px; padding: 8px 10px; border-radius: 9px;
+      background-color: rgba(9, 9, 13, 0.55);
+      border: 1px solid var(--border);
+      font-size: 0.72rem; color: var(--text-muted); line-height: 1.4;
+    }
+    [data-theme="light"] .privacy-note {
+      background-color: #f3f4f6;
+    }
+    .auth-badge {
+      display: inline-block; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em;
+      text-transform: uppercase; color: var(--accent); background-color: var(--accent-soft);
+      padding: 4px 10px; border-radius: 999px; margin-bottom: 10px;
+    }
+    .auth-box h2 { font-size: 1.35rem; margin-bottom: 6px; }
+    .auth-box p.auth-sub { color: var(--text-muted); font-size: 0.86rem; margin-bottom: 18px; }
+    .auth-error { color: var(--danger); font-size: 0.82rem; font-weight: 600; margin-bottom: 10px; display: none; }
+    .auth-success { color: var(--success); font-size: 0.82rem; font-weight: 600; margin-bottom: 10px; display: none; }
+    .auth-submit {
+      width: 100%; background-color: var(--accent); color: #fff; border: none;
+      padding: 12px; border-radius: 10px; font-size: 0.95rem; font-weight: 700; cursor: pointer; margin-top: 4px;
+    }
+    .auth-switch-btn {
+      width: 100%; background-color: var(--accent-soft); color: var(--accent);
+      border: 1px solid var(--border); padding: 10px; border-radius: 10px; font-size: 0.86rem; font-weight: 700; cursor: pointer; margin-top: 8px;
+    }
+    .auth-divider { text-align: center; margin: 14px 0; font-size: 0.78rem; color: var(--text-muted); }
+    .guest-btn {
+      width: 100%; background-color: transparent; color: var(--text-main);
+      border: 1px solid var(--border); padding: 10px; border-radius: 10px; font-size: 0.88rem; font-weight: 600; cursor: pointer;
+    }
+    .cache-fix-btn {
+      width: 100%; background-color: transparent; color: var(--text-muted);
+      border: none; padding: 6px; font-size: 0.76rem; text-decoration: underline; cursor: pointer; margin-top: 8px;
+    }
+
+    /* Top Header */
+    header {
+      position: sticky; top: 0; left: 0; right: 0; z-index: 60;
+      background-color: rgba(9, 9, 13, 0.92);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 10px;
+      width: 100%; max-width: 100vw;
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      flex-wrap: wrap;
+    }
+    [data-theme="light"] header {
+      background-color: rgba(246, 247, 251, 0.94);
+    }
+    .header-left {
+      display: flex; align-items: center; gap: 6px; flex: 1 1 auto; min-width: 0;
+    }
+    .header-avatar-trigger {
+      width: 32px; height: 32px; border-radius: 50%;
+      border: 1.5px solid var(--accent);
+      background-color: var(--accent-soft); color: var(--accent);
+      font-weight: 800; font-size: 0.82rem;
+      display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; overflow: hidden; flex-shrink: 0;
+      transition: transform 0.12s ease;
+    }
+    .header-avatar-trigger:active { transform: scale(0.92); }
+    .header-avatar-trigger img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .brand {
+      font-weight: 800; letter-spacing: 0.02em; font-size: 0.82rem; cursor: pointer;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .brand span { color: var(--accent); }
+
+    .header-actions {
+      display: flex; align-items: center; gap: 4px; flex-wrap: nowrap; flex-shrink: 0; max-width: 100%;
+    }
+    .user-pill {
+      display: none; align-items: center; gap: 4px; font-size: 0.7rem; font-weight: 700;
+      padding: 4px 7px; border-radius: 999px; background-color: var(--accent-soft); color: var(--accent);
+      border: 1px solid var(--border); white-space: nowrap;
+    }
+    .user-pill.visible { display: inline-flex; }
+
+    .theme-btn, .admin-btn, .auth-header-btn {
+      border: 1px solid var(--border);
+      background-color: var(--bg-card);
+      color: var(--text-main); padding: 4px 6px; border-radius: 8px;
+      font-size: 0.65rem; font-weight: 700; cursor: pointer; white-space: nowrap;
+      transition: transform 0.12s ease, background-color 0.14s ease, border-color 0.14s ease;
+    }
+    .theme-btn:active, .admin-btn:active, .auth-header-btn:active { transform: scale(0.95); }
+    .admin-btn { display: none; }
+    .admin-btn.can-edit-visible { display: inline-flex; align-items: center; gap: 4px; }
+    .admin-btn.active { background-color: var(--accent); color: #fff; border-color: var(--accent); }
+
+    nav.section-strip {
+      width: 100%; max-width: 100%; order: 10;
+      display: flex; align-items: center; gap: 4px;
+      overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+      padding-top: 6px; border-top: 1px solid var(--border);
+    }
+    nav.section-strip::-webkit-scrollbar { display: none; }
+    nav.section-strip a {
+      text-decoration: none; color: var(--text-muted); font-size: 0.7rem;
+      font-weight: 700; padding: 5px 8px; border-radius: 8px;
+      white-space: nowrap; flex-shrink: 0;
+      transition: color 0.14s ease, background-color 0.14s ease;
+    }
+    nav.section-strip a:hover, nav.section-strip a:focus-visible { color: var(--text-main); background-color: var(--accent-soft); }
+
+    .layout {
+      display: grid; grid-template-columns: minmax(0, 1fr) 250px;
+      align-items: start; width: 100%; max-width: 100%;
+    }
+
+    .drawer-backdrop {
+      position: fixed; inset: 0; z-index: 140;
+      background: rgba(0, 0, 0, 0.58);
+      opacity: 0; visibility: hidden; pointer-events: none;
+      transition: opacity 0.2s ease, visibility 0.2s ease;
+    }
+    .drawer-backdrop.open {
+      opacity: 1; visibility: visible; pointer-events: auto;
+    }
+
+    aside.profile-drawer {
+      position: fixed; top: 0; left: 0; bottom: 0; z-index: 150;
+      width: min(84vw, 315px); max-width: 315px;
+      background-color: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      box-shadow: 12px 0 36px rgba(0, 0, 0, 0.45);
+      overflow-y: auto; overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      padding: 0 0 24px;
+      transform: translate3d(-100%, 0, 0);
+      transition: transform 0.22s cubic-bezier(0.22, 0.8, 0.36, 1);
+      will-change: transform;
+      touch-action: pan-y;
+    }
+    aside.profile-drawer.open {
+      transform: translate3d(0, 0, 0);
+    }
+    aside.profile-drawer.dragging {
+      transition: none;
+    }
+
+    @media (min-width: 1140px) {
+      .layout { grid-template-columns: 280px minmax(0, 1fr) 250px; }
+      .drawer-backdrop { display: none !important; }
+      aside.profile-drawer {
+        position: sticky; top: 82px; left: auto; bottom: auto; z-index: 20;
+        width: auto; max-width: none;
+        min-height: calc(100vh - 82px);
+        box-shadow: none;
+        transform: none !important;
+        transition: none !important;
+      }
+      #closeDrawerBtn { display: none; }
+      #headerAvatarBtn { display: none; }
+    }
+
+    .x-banner {
+      height: 98px;
+      background-color: var(--bg-card);
+      background-image:
+        var(--banner-bg-image),
+        linear-gradient(125deg, var(--accent), #09090d);
+      background-size: cover, cover;
+      background-position: center, center;
+      background-repeat: no-repeat, no-repeat;
+      position: relative;
+      display: flex; align-items: flex-start; justify-content: flex-end; gap: 6px; padding: 10px;
+      cursor: zoom-in;
+    }
+    .banner-btn {
+      border: 1px solid rgba(255,255,255,0.25);
+      background: rgba(9, 9, 13, 0.66);
+      color: #fff; height: 28px; border-radius: 999px;
+      font-size: 0.7rem; font-weight: 700; cursor: pointer; padding: 0 9px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+      z-index: 2;
+    }
+    .drawer-close-btn {
+      border: 1px solid rgba(255,255,255,0.25);
+      background: rgba(9, 9, 13, 0.66);
+      color: #fff; width: 28px; height: 28px; border-radius: 50%;
+      font-size: 0.85rem; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+      z-index: 2;
+    }
+    .x-profile-body { padding: 0 16px 14px; }
+    .x-avatar-row {
+      display: flex; align-items: flex-end; justify-content: space-between;
+      margin-top: -33px; margin-bottom: 10px;
+      position: relative; z-index: 2;
+    }
+    .x-avatar {
+      width: 68px; height: 68px; border-radius: 50%;
+      background-color: var(--bg-card); color: var(--accent);
+      border: 3px solid var(--bg-sidebar);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 1.35rem; overflow: hidden; flex-shrink: 0;
+      cursor: zoom-in;
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+    .x-avatar:hover { transform: scale(1.04); border-color: var(--accent); }
+    .x-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .x-avatar-edit-btn {
+      border: 1px solid var(--border);
+      background-color: var(--bg-card);
+      color: var(--text-main); font-size: 0.75rem; font-weight: 700;
+      padding: 5px 11px; border-radius: 999px; cursor: pointer;
+    }
+    .x-display-name {
+      font-size: 1.08rem; font-weight: 800; color: var(--text-main);
+      display: flex; align-items: center; gap: 6px;
+    }
+    .x-verified-dot {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 17px; height: 17px; border-radius: 50%;
+      background-color: var(--accent); color: #fff; font-size: 0.68rem; font-weight: 900;
+    }
+    .x-handle { font-size: 0.82rem; color: var(--text-muted); font-weight: 600; margin-bottom: 8px; }
+    .x-bio { font-size: 0.82rem; color: var(--text-muted); line-height: 1.45; margin-bottom: 12px; }
+    .x-meta-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      padding-top: 10px; border-top: 1px solid var(--border); margin-bottom: 12px;
+    }
+    .profile-role {
+      display: inline-block; font-size: 0.72rem; font-weight: 700; padding: 3px 10px;
+      border-radius: 999px; background-color: var(--accent-soft); color: var(--accent);
+    }
+    .edit-profile-btn {
+      border: 1px solid var(--border);
+      background-color: var(--bg-card);
+      color: var(--text-main);
+      font-size: 0.72rem; font-weight: 700;
+      padding: 4px 10px; border-radius: 999px; cursor: pointer;
+    }
+    .edit-profile-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .drawer-nav-list {
+      display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px;
+    }
+    .drawer-nav-item {
+      display: flex; align-items: center; justify-content: space-between;
+      text-decoration: none; color: var(--text-main); font-size: 0.82rem; font-weight: 700;
+      padding: 8px 11px; border-radius: 10px;
+      transition: background-color 0.14s ease;
+    }
+    .drawer-nav-item:hover { background-color: var(--accent-soft); }
+    .drawer-slots-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 16px; margin-bottom: 8px; font-size: 0.74rem;
+      font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 0.06em;
+    }
+    .drawer-slots { padding: 0 16px; }
+    .profile-slot {
+      background-color: var(--bg-card);
+      border: 1px dashed var(--border); border-radius: 11px; padding: 10px 12px;
+      margin-bottom: 10px; font-size: 0.78rem; color: var(--text-muted); position: relative;
+    }
+    .profile-slot strong { display: block; color: var(--text-main); font-size: 0.82rem; margin-bottom: 2px; padding-right: 54px; }
+
+    main { padding: 18px 14px 110px; max-width: 1060px; width: 100%; margin: 0 auto; }
+    .hero {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border); border-radius: var(--radius-card); padding: 18px; margin-bottom: 16px;
+    }
+    .hero h1 { font-size: clamp(1.32rem, 3.2vw, 2.05rem); margin-bottom: 8px; }
+    .hero p { color: var(--text-muted); max-width: 680px; }
+
+    .explorer-bar {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border); border-radius: var(--radius-card);
+      padding: 12px; margin-bottom: 18px; width: 100%; max-width: 100%;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .explorer-bar.hidden-by-design { display: none; }
+    .search-row { display: flex; gap: 8px; align-items: center; width: 100%; }
+    .search-input {
+      flex: 1 1 auto; width: 100%; min-width: 0;
+      background-color: var(--bg-main); color: var(--text-main);
+      border: 1px solid var(--border); border-radius: 10px; padding: 8px 11px;
+      font-family: inherit; font-size: 0.85rem;
+    }
+    .search-input:focus { outline: none; border-color: var(--accent); }
+    .clear-search-btn {
+      flex-shrink: 0;
+      border: 1px solid var(--border); background: transparent; color: var(--text-muted);
+      padding: 8px 10px; border-radius: 10px; font-size: 0.76rem; font-weight: 700; cursor: pointer;
+    }
+    .filter-chips {
+      display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; width: 100%;
+    }
+    .filter-chips::-webkit-scrollbar { display: none; }
+    .chip-btn {
+      border: 1px solid var(--border); background-color: var(--bg-main); color: var(--text-muted);
+      padding: 5px 11px; border-radius: 999px; font-size: 0.74rem; font-weight: 700;
+      cursor: pointer; white-space: nowrap; flex-shrink: 0;
+      transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+    }
+    .chip-btn.active {
+      background-color: var(--accent); color: #fff; border-color: var(--accent);
+    }
+
+    section {
+      margin-bottom: 20px; scroll-margin-top: 96px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border); border-radius: var(--radius-card); padding: 15px;
+      width: 100%; max-width: 100%;
+    }
+    section.filtered-out, .card.filtered-out { display: none !important; }
+    .section-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+    .section-title { font-size: 1.08rem; font-weight: 700; padding-left: 12px; border-left: 4px solid var(--accent); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 14px; }
+    .card {
+      background-color: var(--bg-main);
+      border: 1px solid var(--border); border-radius: var(--radius-card); padding: 15px;
+      position: relative; display: flex; flex-direction: column; justify-content: space-between;
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+    .card:hover { transform: translateY(-2px); border-color: var(--accent); }
+    .card img.card-img {
+      width: 100%; height: 155px; object-fit: cover;
+      border-radius: calc(var(--radius-card) - 4px); margin-bottom: 12px; cursor: zoom-in;
+    }
+    .card h3 { font-size: 1rem; margin-bottom: 6px; padding-right: 66px; word-break: break-word; }
+    .card p { color: var(--text-muted); font-size: 0.88rem; word-break: break-word; }
+    .card-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+    .tag { display: inline-block; font-size: 0.74rem; padding: 3px 9px; border-radius: 999px; background-color: var(--accent-soft); color: var(--accent); font-weight: 600; }
+    .card-link {
+      font-size: 0.78rem; color: #fff; background-color: var(--accent);
+      padding: 4px 10px; border-radius: 8px; text-decoration: none; font-weight: 700;
+    }
+    .empty-filter-msg {
+      display: none; text-align: center; padding: 26px 14px; color: var(--text-muted);
+      border: 1px dashed var(--border); border-radius: var(--radius-card); margin-bottom: 22px;
+      background-color: var(--bg-card);
+    }
+
+    .admin-only { display: none; }
+    body.is-admin .admin-only { display: inline-flex; }
+    body.is-admin .admin-bar.admin-only { display: flex; }
+
+    .add-card-btn {
+      background-color: var(--accent); color: #fff; border: none; padding: 6px 12px;
+      border-radius: 8px; font-size: 0.8rem; font-weight: 600; cursor: pointer;
+    }
+    .card-admin-tools {
+      position: absolute; top: 8px; right: 8px; gap: 4px;
+      background: var(--bg-card); padding: 3px;
+      border-radius: 8px; border: 1px solid var(--border); z-index: 3;
+    }
+    .mini-btn { border: none; border-radius: 6px; padding: 3px 7px; font-size: 0.7rem; font-weight: 600; cursor: pointer; color: #fff; }
+    .mini-edit { background-color: var(--accent); }
+    .mini-del { background-color: var(--danger); }
+
+    .admin-bar {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 120;
+      background-color: var(--bg-card);
+      border-top: 1.5px solid var(--accent);
+      box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.45);
+      padding: 8px 10px; border-radius: 0;
+      align-items: center; gap: 6px;
+      flex-wrap: nowrap; width: 100vw; max-width: 100%; justify-content: space-between;
+      transform: none;
+    }
+    .admin-bar-info {
+      font-size: 0.68rem; color: var(--text-muted); font-weight: 600;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    @media (max-width: 540px) {
+      .admin-bar-info { display: none; }
+      .admin-bar-actions { justify-content: space-between; width: 100%; }
+    }
+    .admin-bar-actions {
+      display: flex; align-items: center; justify-content: flex-end;
+      gap: 6px; flex-wrap: nowrap; flex: 1 1 auto;
+    }
+    .bg-settings-btn, .panel-btn {
+      background-color: var(--accent); color: #fff; border: none; padding: 5px 8px;
+      border-radius: 7px; font-size: 0.68rem; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    .export-btn {
+      background-color: var(--success); color: #fff; border: none; padding: 5px 8px;
+      border-radius: 7px; font-size: 0.68rem; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    .reset-btn {
+      background-color: transparent; color: var(--text-muted); border: 1px solid var(--border);
+      padding: 5px 8px; border-radius: 7px; font-size: 0.68rem; cursor: pointer; white-space: nowrap;
+    }
+
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.76);
+      z-index: 180; align-items: center; justify-content: center; padding: 16px; overflow-y: auto;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background-color: var(--bg-card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 20px; width: min(100%, 490px); max-height: 88vh; overflow-y: auto;
+    }
+    .modal h3 { margin-bottom: 14px; font-size: 1.08rem; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 4px; }
+    .field input, .field textarea, .field select {
+      width: 100%; background-color: var(--bg-main); color: var(--text-main);
+      border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px;
+      font-family: inherit; font-size: 0.9rem;
+    }
+    .field input[type="color"] { height: 38px; padding: 3px; cursor: pointer; }
+    .field-check {
+      display: flex; align-items: center; gap: 8px; font-size: 0.84rem; color: var(--text-main); cursor: pointer;
+    }
+    .field-check input { width: auto; accent-color: var(--accent); }
+    .input-row { display: flex; gap: 8px; align-items: center; }
+    .input-row input { flex: 1; }
+    .pick-btn {
+      border: 1px solid var(--border); background-color: var(--accent-soft); color: var(--accent);
+      padding: 9px 11px; border-radius: 8px; font-size: 0.78rem; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    .field input[type="range"] { padding: 4px 0; cursor: pointer; }
+    .field textarea { min-height: 80px; resize: vertical; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+    .acc-list-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 10px; border-radius: 10px; background-color: var(--bg-main);
+      border: 1px solid var(--border); margin-bottom: 8px; font-size: 0.82rem;
+    }
+
+    .lightbox-backdrop {
+      display: none; position: fixed; inset: 0; z-index: 240;
+      background: rgba(5, 5, 10, 0.9);
+      align-items: center; justify-content: center; padding: 18px;
+    }
+    .lightbox-backdrop.open { display: flex; }
+    .lightbox-card {
+      position: relative; max-width: min(94vw, 760px); max-height: 88vh;
+      display: flex; flex-direction: column; align-items: center; gap: 12px;
+      background-color: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 18px; padding: 16px; box-shadow: 0 24px 60px rgba(0,0,0,0.7);
+    }
+    .lightbox-img {
+      max-width: 100%; max-height: 70vh; border-radius: 12px; object-fit: contain; display: block;
+    }
+    .lightbox-fallback {
+      width: min(76vw, 340px); height: 220px; border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 4rem; font-weight: 800; color: #fff;
+      background: linear-gradient(135deg, var(--accent), #09090d);
+    }
+    .lightbox-footer {
+      width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .lightbox-caption { font-size: 0.86rem; font-weight: 700; color: var(--text-main); }
+
+    aside.side-line {
+      background-color: var(--bg-sidebar);
+      border-left: 1px solid var(--border); padding: 18px 14px;
+      position: sticky; top: 82px;
+    }
+    .side-title {
+      font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--accent); font-weight: 700; margin-bottom: 12px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .side-slot {
+      background-color: var(--bg-card);
+      border: 1px dashed var(--border); border-radius: 12px; padding: 12px;
+      margin-bottom: 12px; font-size: 0.84rem; color: var(--text-muted); position: relative;
+    }
+    .side-slot strong { display: block; color: var(--text-main); margin-bottom: 4px; font-size: 0.86rem; padding-right: 64px; }
+
+    footer {
+      background-color: var(--bg-main);
+      border-top: 1px solid var(--border); text-align: center; padding: 16px 14px 76px;
+      color: var(--text-muted); font-size: 0.82rem;
+    }
+
+    @media (max-width: 980px) {
+      .layout { grid-template-columns: minmax(0, 1fr); }
+      aside.side-line { position: static; border-left: none; border-top: 1px solid var(--border); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="viewport-bg-layer" id="viewportBgLayer" aria-hidden="true"></div>
+
+  <div class="auth-gate" id="authGate">
+    <div class="auth-box">
+      <span class="auth-badge">AGO'S BLACKHOLE DOMAIN</span>
+      <h2 id="authHeading">Welcome Back</h2>
+      <p class="auth-sub" id="authSubText">Sign in with your domain account, Google, or continue as a guest.</p>
+
+      <div id="loginBox">
+        <div class="field"><label for="loginUser">Username</label><input id="loginUser" type="text" placeholder="e.g., AGO" autocomplete="username" /></div>
+        <div class="field">
+          <label for="loginPass">Password / PIN</label>
+          <div class="pass-wrap">
+            <input id="loginPass" type="password" placeholder="••••••••" autocomplete="current-password" />
+            <button type="button" class="pass-toggle-btn" data-toggle-pass="loginPass">Show</button>
+          </div>
+        </div>
+        <div class="auth-inline-row">
+          <label class="field-check" style="font-size:0.76rem;"><input type="checkbox" id="rememberUserChk" checked /> Remember username</label>
+          <button type="button" class="link-text-btn" id="showRecoverBtn">Forgot Password?</button>
+        </div>
+        <div class="auth-error" id="authError">Invalid username or password.</div>
+        <div class="auth-success" id="authSuccess"></div>
+        <button class="auth-submit" id="doLoginBtn" type="button">Sign In</button>
+        <button class="auth-switch-btn" id="showRegisterBtn" type="button">Create New Account</button>
+      </div>
+
+      <div id="registerBox" style="display:none;">
+        <div class="field"><label for="regUser">Choose Username</label><input id="regUser" type="text" placeholder="e.g., nova" autocomplete="off" /></div>
+        <div class="field"><label for="regDisplay">Display Name (optional)</label><input id="regDisplay" type="text" placeholder="e.g., Nova" /></div>
+        <div class="field">
+          <label for="regPass">Choose Password / PIN</label>
+          <div class="pass-wrap">
+            <input id="regPass" type="password" placeholder="At least 4 characters" autocomplete="new-password" />
+            <button type="button" class="pass-toggle-btn" data-toggle-pass="regPass">Show</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="regRecovery">Recovery Code / Secret Word (for Forgot Password)</label>
+          <input id="regRecovery" type="text" placeholder="e.g., blackhole99 or favorite color" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="regTeamCode">Team Invite Code (Optional — unlocks Team Editor)</label>
+          <input id="regTeamCode" type="text" placeholder="Leave empty for normal Member account" autocomplete="off" />
+        </div>
+        <div class="auth-error" id="regError"></div>
+        <button class="auth-submit" id="doRegisterBtn" type="button">Create Account</button>
+        <button class="auth-switch-btn" id="showLoginBtn" type="button">Back to Sign In</button>
+      </div>
+
+      <div id="recoverBox" style="display:none;">
+        <div class="field"><label for="recUser">Account Username</label><input id="recUser" type="text" placeholder="Enter your @username" autocomplete="off" /></div>
+        <div class="field"><label for="recCode">Recovery Code / Secret Word</label><input id="recCode" type="text" placeholder="Your recovery word or Owner Master PIN" autocomplete="off" /></div>
+        <div class="field">
+          <label for="recNewPass">New Password / PIN</label>
+          <div class="pass-wrap">
+            <input id="recNewPass" type="password" placeholder="At least 4 characters" autocomplete="new-password" />
+            <button type="button" class="pass-toggle-btn" data-toggle-pass="recNewPass">Show</button>
+          </div>
+        </div>
+        <div class="auth-error" id="recError"></div>
+        <button class="auth-submit" id="doRecoverBtn" type="button">Reset Password</button>
+        <button class="auth-switch-btn" id="backFromRecoverBtn" type="button">Back to Sign In</button>
+      </div>
+
+      <div class="auth-divider">or</div>
+      <button class="google-btn" id="googleSignInBtn" type="button">
+        <svg width="17" height="17" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+        <span>Continue with Google</span>
+      </button>
+      <button class="guest-btn" id="continueGuestBtn" type="button">Continue as Guest</button>
+
+      <div class="privacy-note">
+        🔒 <strong>Privacy & Security:</strong> Static site mode stores accounts, sessions, and drafts locally in your browser (<code>localStorage</code>) and never sends passwords to external servers.
+      </div>
+      <button class="cache-fix-btn" id="clearCacheFixBtn" type="button">Clear Local Data & Reload</button>
+    </div>
+  </div>
+
+  <header id="mainHeader">
+    <div class="header-left">
+      <button class="header-avatar-trigger" id="headerAvatarBtn" type="button" title="Open profile drawer" aria-label="Open profile drawer">G</button>
+      <div class="brand" id="brandBtn">AGO'S <span>BLACKHOLE</span> DOMAIN</div>
+    </div>
+
+    <div class="header-actions">
+      <span class="user-pill" id="userBadge">👤 Guest</span>
+      <button class="admin-btn" id="adminToggle" type="button">✏️ Editing: OFF</button>
+      <button class="auth-header-btn" id="authActionBtn" type="button">Sign In</button>
+      <button class="theme-btn" id="themeToggle" type="button">☀️ Light Mode</button>
+    </div>
+
+    <nav class="section-strip" aria-label="Primary sections">
+      <a href="#novels-art">NOVELS ART</a>
+      <a href="#fan-arts">FAN ARTS</a>
+      <a href="#news">NEWS OF OUR PLATFORMS</a>
+      <a href="#support-us">SUPPORT US</a>
+      <a href="#team-improvements">OUR TEAM WORK IMPROVEMENTS</a>
+    </nav>
+  </header>
+
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+
+  <div class="layout">
+    <aside class="profile-drawer" id="profileDrawer" aria-label="Account profile drawer">
+      <div class="x-banner" id="profileBanner" title="Click to preview banner">
+        <button class="banner-btn" id="pickBannerBtn" type="button" title="Optional custom banner background">🖼️ Banner</button>
+        <button class="banner-btn" id="clearBannerBtn" type="button" title="Reset banner to default gradient" style="display:none;">↺</button>
+        <button class="drawer-close-btn" id="closeDrawerBtn" type="button" aria-label="Close drawer">✕</button>
+      </div>
+      <div class="x-profile-body">
+        <div class="x-avatar-row">
+          <div class="x-avatar" id="profAvatar" title="Click to preview profile photo">G</div>
+          <button class="x-avatar-edit-btn" id="pickAvatarBtn" type="button" title="Change profile photo">📷 Photo</button>
+        </div>
+        <div class="x-display-name">
+          <span id="profDisplayName">Guest</span>
+          <span class="x-verified-dot" id="profVerifiedBadge" style="display:none;">✓</span>
+        </div>
+        <div class="x-handle" id="profUsername">@guest</div>
+        <p class="x-bio" id="profBio">Exploring AGO'S BLACKHOLE DOMAIN — novels, fan arts & live updates.</p>
+        <div class="x-meta-row">
+          <span class="profile-role" id="profRole">Visitor</span>
+          <button class="edit-profile-btn" id="openEditProfileBtn" type="button">✏️ Edit Profile</button>
+        </div>
+
+        <div class="drawer-nav-list">
+          <a class="drawer-nav-item" href="#novels-art"><span>NOVELS ART</span><span>→</span></a>
+          <a class="drawer-nav-item" href="#fan-arts"><span>FAN ARTS</span><span>→</span></a>
+          <a class="drawer-nav-item" href="#news"><span>NEWS OF OUR PLATFORMS</span><span>→</span></a>
+          <a class="drawer-nav-item" href="#support-us"><span>SUPPORT US</span><span>→</span></a>
+          <a class="drawer-nav-item" href="#team-improvements"><span>OUR TEAM WORK IMPROVEMENTS</span><span>→</span></a>
+        </div>
+      </div>
+
+      <div class="drawer-slots-header">
+        <span>Drawer Slots</span>
+        <button class="mini-btn mini-edit admin-only" id="addDrawerSlotBtn" type="button">+ Slot</button>
+      </div>
+      <div class="drawer-slots" id="drawerSlotsContainer">
+        <div class="profile-slot"><strong>Domain Status</strong><span>Active build v0.8.3 — Live on GitHub Pages.</span></div>
+        <div class="profile-slot"><strong>Quick Tip</strong><span>Tap avatar or banner above to inspect full size.</span></div>
+      </div>
+    </aside>
+
+    <main>
+      <div class="hero" id="heroSection">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
+          <h1 id="heroTitle">AGO'S BLACKHOLE DOMAIN</h1>
+          <button class="mini-btn mini-edit admin-only" id="editHeroBtn" type="button">Edit Intro</button>
+        </div>
+        <p id="heroDesc">Experimental hub for our original novels, character and scene art, fan creations, platform updates, community support, and team workflow improvements.</p>
+      </div>
+
+      <div class="explorer-bar" id="explorerBar">
+        <div class="search-row">
+          <input class="search-input" id="searchInput" type="search" placeholder="Search cards, tags, or descriptions..." aria-label="Search domain content" />
+          <button class="clear-search-btn" id="clearSearchBtn" type="button">Reset</button>
+        </div>
+        <div class="filter-chips" id="filterChips">
+          <button class="chip-btn active" data-filter="all" type="button">All Sections</button>
+          <button class="chip-btn" data-filter="novels-art" type="button">NOVELS ART</button>
+          <button class="chip-btn" data-filter="fan-arts" type="button">FAN ARTS</button>
+          <button class="chip-btn" data-filter="news" type="button">NEWS</button>
+          <button class="chip-btn" data-filter="support-us" type="button">SUPPORT US</button>
+          <button class="chip-btn" data-filter="team-improvements" type="button">TEAM WORK</button>
+        </div>
+      </div>
+
+      <div class="empty-filter-msg" id="emptyFilterMsg">No cards matched your current search or section filter.</div>
+
+      <section id="novels-art">
+        <div class="section-header"><h2 class="section-title">NOVELS ART</h2><button class="add-card-btn admin-only" data-section="novels-art" type="button">+ Add Card</button></div>
+        <div class="grid" id="grid-novels-art">
+          <div class="card"><div><h3>Novel Title — Chapter 01 Art</h3><p>Placeholder for cover art, chapter illustrations, and story teasers.</p></div><div class="card-footer"><span class="tag">Draft / Coming Soon</span></div></div>
+          <div class="card"><div><h3>Character & World Concept</h3><p>Placeholder for key character sheets, lore visuals, and atmosphere studies.</p></div><div class="card-footer"><span class="tag">Novels Archive</span></div></div>
+        </div>
+      </section>
+
+      <section id="fan-arts">
+        <div class="section-header"><h2 class="section-title">FAN ARTS</h2><button class="add-card-btn admin-only" data-section="fan-arts" type="button">+ Add Card</button></div>
+        <div class="grid" id="grid-fan-arts">
+          <div class="card"><div><h3>Community Showcase #01</h3><p>Placeholder for fan illustrations submitted by supporters and readers.</p></div><div class="card-footer"><span class="tag">Fan Spotlight</span></div></div>
+          <div class="card"><div><h3>Submit Your Fan Art</h3><p>Future spot for submission rules, credits, and featured gallery pieces.</p></div><div class="card-footer"><span class="tag">Open Soon</span></div></div>
+        </div>
+      </section>
+
+      <section id="news">
+        <div class="section-header"><h2 class="section-title">NEWS OF OUR PLATFORMS</h2><button class="add-card-btn admin-only" data-section="news" type="button">+ Add Card</button></div>
+        <div class="grid" id="grid-news">
+          <div class="card"><div><h3>Channel & Social Updates</h3><p>Placeholder for new releases, announcements, and links across our platforms.</p></div><div class="card-footer"><span class="tag">Announcement</span></div></div>
+          <div class="card"><div><h3>Milestone & Release Log</h3><p>Track upcoming chapters, art drops, and studio updates in one place.</p></div><div class="card-footer"><span class="tag">Updates</span></div></div>
+        </div>
+      </section>
+
+      <section id="support-us">
+        <div class="section-header"><h2 class="section-title">SUPPORT US</h2><button class="add-card-btn admin-only" data-section="support-us" type="button">+ Add Card</button></div>
+        <div class="grid" id="grid-support-us">
+          <div class="card"><div><h3>How to Support</h3><p>Placeholder for ways to support the project—sharing, feedback, or future perks.</p></div><div class="card-footer"><span class="tag">Community</span></div></div>
+          <div class="card"><div><h3>Supporter Credits</h3><p>Reserved space for thanking early supporters and contributors.</p></div><div class="card-footer"><span class="tag">Future Slot</span></div></div>
+        </div>
+      </section>
+
+      <section id="team-improvements">
+        <div class="section-header"><h2 class="section-title">OUR TEAM WORK IMPROVEMENTS</h2><button class="add-card-btn admin-only" data-section="team-improvements" type="button">+ Add Card</button></div>
+        <div class="grid" id="grid-team-improvements">
+          <div class="card"><div><h3>Pipeline & Workflow Notes</h3><p>Placeholder for how the team improves speed, quality, and coordination.</p></div><div class="card-footer"><span class="tag">Internal Log</span></div></div>
+          <div class="card"><div><h3>Upcoming Upgrades</h3><p>Track tools, art standards, and writing/production improvements.</p></div><div class="card-footer"><span class="tag">In Progress</span></div></div>
+        </div>
+      </section>
+    </main>
+
+    <aside class="side-line" aria-label="Future additions sidebar">
+      <div class="side-title"><span>Side Line // Future Slots</span><button class="add-card-btn admin-only" id="addSideSlotBtn" type="button">+ Slot</button></div>
+      <div id="sideSlotsContainer">
+        <div class="side-slot"><strong>Slot 01 — Quick Links</strong><span>Reserved for future quick-jump links, pinned updates, or social badges.</span></div>
+        <div class="side-slot"><strong>Slot 02 — Live Status</strong><span>Reserved for current chapter/art progress or active event status.</span></div>
+        <div class="side-slot"><strong>Slot 03 — Extra Widgets</strong><span>Reserved for future tools we add as the domain evolves.</span></div>
+      </div>
+    </aside>
+  </div>
+
+  <input id="galleryPickerInput" type="file" accept="image/*" style="display:none;" />
+
+  <div class="admin-bar admin-only" id="adminBar">
+    <span class="admin-bar-info" id="adminBarText">Editing Controls Ready</span>
+    <div class="admin-bar-actions">
+      <button class="bg-settings-btn" id="openBgModalBtn" type="button">🎨 BG & Design</button>
+      <button class="panel-btn" id="openControlPanelBtn" type="button">⚙️ Control & Backup</button>
+      <button class="export-btn" id="copyHtmlBtn" type="button">📋 Copy HTML</button>
+      <button class="reset-btn" id="resetLocalBtn" type="button">Reset</button>
+    </div>
+  </div>
+
+  <div class="lightbox-backdrop" id="mediaLightbox">
+    <div class="lightbox-card">
+      <img class="lightbox-img" id="lightboxImg" src="" alt="Full Preview" style="display:none;" />
+      <div class="lightbox-fallback" id="lightboxFallback" style="display:none;"></div>
+      <div class="lightbox-footer">
+        <span class="lightbox-caption" id="lightboxCaption">Preview</span>
+        <button class="theme-btn" id="closeLightboxBtn" type="button">✕ Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="controlPanelModal">
+    <div class="modal">
+      <h3>Team Access, Accounts & Security Control</h3>
+      <div class="field">
+        <label for="teamInviteCodeInp">Team Invite Code (Auto-promotes new signups to Team Editor)</label>
+        <div class="input-row">
+          <input id="teamInviteCodeInp" type="text" placeholder="e.g., AGOTEAM2026" />
+          <button class="pick-btn" id="saveTeamCodeBtn" type="button">Save Code</button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="googleClientIdInp">Google OAuth Client ID (Optional for live Google Sign-In)</label>
+        <div class="input-row">
+          <input id="googleClientIdInp" type="text" placeholder="xxxx.apps.googleusercontent.com" />
+          <button class="pick-btn" id="saveGoogleIdBtn" type="button">Save ID</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>Registered Accounts & Role Promotion (Promote Member ↔ Admin/Editor)</label>
+        <div id="localAccountsList"></div>
+      </div>
+      <div class="field">
+        <label for="backupJsonArea">Export / Import Settings & Draft (JSON)</label>
+        <textarea id="backupJsonArea" placeholder="Paste exported JSON here to import..."></textarea>
+        <div class="modal-actions" style="margin-top:8px;">
+          <button class="export-btn" id="exportSettingsBtn" type="button">📤 Export & Copy</button>
+          <button class="panel-btn" id="importSettingsBtn" type="button">📥 Import JSON</button>
+        </div>
+      </div>
+      <div class="modal-actions"><button class="theme-btn" id="closeControlPanelBtn" type="button">Close</button></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="editProfileModal">
+    <div class="modal">
+      <h3>Edit Account & Profile</h3>
+      <form id="editProfileForm">
+        <div class="field">
+          <label for="profNameInp">Display Name</label>
+          <input id="profNameInp" type="text" maxlength="40" required />
+        </div>
+        <div class="field">
+          <label for="profUserInp">Username (@handle)</label>
+          <input id="profUserInp" type="text" maxlength="20" required />
+        </div>
+        <div class="field">
+          <label for="profBioInp">Bio / Description</label>
+          <textarea id="profBioInp" maxlength="240" placeholder="Write a short bio..."></textarea>
+        </div>
+        <div class="auth-error" id="editProfileError"></div>
+        <div class="modal-actions">
+          <button class="theme-btn" id="closeEditProfileBtn" type="button">Cancel</button>
+          <button class="add-card-btn" type="submit">Save Profile</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="editorModal">
+    <div class="modal">
+      <h3 id="modalTitle">Add New Item</h3>
+      <form id="editorForm">
+        <div class="field"><label for="inpTitle">Title</label><input id="inpTitle" type="text" required /></div>
+        <div class="field"><label for="inpDesc">Description</label><textarea id="inpDesc" required></textarea></div>
+        <div class="field" id="fieldTag"><label for="inpTag">Tag / Badge</label><input id="inpTag" type="text" /></div>
+        <div class="field" id="fieldImg">
+          <label for="inpImg">Image URL (or pick from Gallery — auto-compressed)</label>
+          <div class="input-row">
+            <input id="inpImg" type="text" placeholder="https://... or gallery preview" />
+            <button class="pick-btn" id="pickCardImgBtn" type="button">📁 Gallery</button>
+          </div>
+        </div>
+        <div class="field" id="fieldLink"><label for="inpLink">Link URL</label><input id="inpLink" type="url" /></div>
+        <div class="modal-actions">
+          <button class="theme-btn" id="cancelModalBtn" type="button">Cancel</button>
+          <button class="add-card-btn" type="submit">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="bgModal">
+    <div class="modal">
+      <h3>Background & Full Design Customizer</h3>
+      <div class="field">
+        <label for="bgMobileInp">Phone Background (Used on Phone Screens)</label>
+        <div class="input-row"><input id="bgMobileInp" type="text" placeholder="bg-mobile.jpg or https://..." /><button class="pick-btn" id="pickMobileBgBtn" type="button">📁 Gallery</button></div>
+      </div>
+      <div class="field">
+        <label for="bgDesktopInp">Desktop Background (Used on Desktop Screens)</label>
+        <div class="input-row"><input id="bgDesktopInp" type="text" placeholder="bg-desktop.jpg or https://..." /><button class="pick-btn" id="pickDesktopBgBtn" type="button">📁 Gallery</button></div>
+      </div>
+      <div class="field">
+        <label for="bgFitSel">Background Fit Mode (Fix Cropping)</label>
+        <select id="bgFitSel">
+          <option value="cover">Cover (Fill Screen)</option>
+          <option value="contain">Contain (Full Image — No Crop)</option>
+          <option value="100% 100%">Stretch to Screen</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="bgPosSel">Background Alignment</label>
+        <select id="bgPosSel">
+          <option value="center top">Center Top</option>
+          <option value="center center">Center Center</option>
+          <option value="center bottom">Center Bottom</option>
+        </select>
+      </div>
+      <div class="field"><label for="accentColorInp">Accent Color</label><input id="accentColorInp" type="color" value="#8b5cf6" /></div>
+      <div class="field"><label for="cardRadiusRange">Card Corners (<span id="cardRadiusVal">14</span>px)</label><input id="cardRadiusRange" type="range" min="4" max="28" value="14" /></div>
+      <div class="field"><label for="cardAlphaRange">Card Opacity (<span id="cardAlphaVal">72</span>%)</label><input id="cardAlphaRange" type="range" min="20" max="95" value="72" /></div>
+      <div class="field"><label for="sectionAlphaRange">Section Box Opacity (<span id="sectionAlphaVal">34</span>%)</label><input id="sectionAlphaRange" type="range" min="0" max="80" value="34" /></div>
+      <div class="field">
+        <label class="field-check"><input type="checkbox" id="showExplorerChk" checked /> Show Search & Filter Bar</label>
+      </div>
+      <div class="modal-actions">
+        <button class="reset-btn" id="resetBgBtn" type="button">Default Design</button>
+        <button class="theme-btn" id="closeBgModalBtn" type="button">Close</button>
+        <button class="add-card-btn" id="saveBgBtn" type="button">Apply Design</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>AGO'S BLACKHOLE DOMAIN — Build v0.8.3 Fixed (Syntax & Auth Safe)</footer>
+
+  <script>
+    (function () {
+      const BASE_ACCOUNTS = {
+        "ago": { pass: "agos2026", displayName: "AGO", role: "Owner", recovery: "blackhole-owner", bio: "Creator & architect of AGO'S BLACKHOLE DOMAIN.", canEdit: true },
+        "team": { pass: "team2026", displayName: "Team Member", role: "Editor", recovery: "agoteam", bio: "Collaborator curating novels art, news & updates.", canEdit: true }
+      };
+      const STORAGE_KEY = "agos_bhd_live_draft_v1";
+      const SESSION_KEY = "agos_bhd_active_user_v1";
+      const BG_KEY = "agos_bhd_bg_config_v1";
+      const CUSTOM_USERS_KEY = "agos_bhd_custom_accounts_v1";
+      const AVATAR_KEY = "agos_bhd_profile_avatar_v1";
+      const BANNER_KEY = "agos_bhd_profile_banner_v1";
+      const PROFILE_META_KEY = "agos_bhd_profile_meta_v1";
+      const SECURITY_CFG_KEY = "agos_bhd_security_cfg_v1";
+      const LAST_USER_KEY = "agos_bhd_last_username_v1";
+      const DEFAULT_BG = {
+        mobile: "bg-mobile.jpg",
+        desktop: "bg-desktop.jpg",
+        fitMode: "cover",
+        posMode: "center top",
+        cardAlpha: 72,
+        sectionAlpha: 34,
+        accent: "#8b5cf6",
+        radius: 14,
+        showExplorer: true
+      };
+
+      const htmlEl = document.documentElement;
+      const toggleBtn = document.getElementById("themeToggle");
+      const authGate = document.getElementById("authGate");
+      const authHeading = document.getElementById("authHeading");
+      const authSubText = document.getElementById("authSubText");
+      const loginBox = document.getElementById("loginBox");
+      const registerBox = document.getElementById("registerBox");
+      const recoverBox = document.getElementById("recoverBox");
+      const loginUserInp = document.getElementById("loginUser");
+      const loginPassInp = document.getElementById("loginPass");
+      const doLoginBtn = document.getElementById("doLoginBtn");
+      const authError = document.getElementById("authError");
+      const authSuccess = document.getElementById("authSuccess");
+      const regUserInp = document.getElementById("regUser");
+      const regDisplayInp = document.getElementById("regDisplay");
+      const regPassInp = document.getElementById("regPass");
+      const regRecoveryInp = document.getElementById("regRecovery");
+      const regTeamCodeInp = document.getElementById("regTeamCode");
+      const regError = document.getElementById("regError");
+      const recUserInp = document.getElementById("recUser");
+      const recCodeInp = document.getElementById("recCode");
+      const recNewPassInp = document.getElementById("recNewPass");
+      const recError = document.getElementById("recError");
+      const rememberUserChk = document.getElementById("rememberUserChk");
+      const userBadge = document.getElementById("userBadge");
+      const authActionBtn = document.getElementById("authActionBtn");
+      const adminToggle = document.getElementById("adminToggle");
+      const modal = document.getElementById("editorModal");
+      const form = document.getElementById("editorForm");
+      const bgModal = document.getElementById("bgModal");
+      const controlPanelModal = document.getElementById("controlPanelModal");
+      const galleryPickerInput = document.getElementById("galleryPickerInput");
+      const profileDrawer = document.getElementById("profileDrawer");
+      const drawerBackdrop = document.getElementById("drawerBackdrop");
+      const headerAvatarBtn = document.getElementById("headerAvatarBtn");
+      const closeDrawerBtn = document.getElementById("closeDrawerBtn");
+      const clearBannerBtn = document.getElementById("clearBannerBtn");
+      const mediaLightbox = document.getElementById("mediaLightbox");
+      const lightboxImg = document.getElementById("lightboxImg");
+      const lightboxFallback = document.getElementById("lightboxFallback");
+      const lightboxCaption = document.getElementById("lightboxCaption");
+
+      let editContext = null, galleryTargetInputId = null, currentCanEdit = false, activeSectionFilter = "all";
+
+      // Safe storage: never throws even in restricted/sandboxed Chrome contexts
+      const memoryFallback = {};
+      function safeGet(k) {
+        if (k in memoryFallback) return memoryFallback[k];
+        try {
+          const val = window.localStorage.getItem(k);
+          memoryFallback[k] = val;
+          return val;
+        } catch {
+          return null;
+        }
+      }
+      function safeSet(k, v) {
+        memoryFallback[k] = v;
+        try {
+          window.localStorage.setItem(k, v);
+        } catch {}
+        return true;
+      }
+      function safeRemove(k) {
+        delete memoryFallback[k];
+        try { window.localStorage.removeItem(k); } catch {}
+      }
+
+      function hideAuthGate() {
+        authGate.classList.add("hidden");
+        authGate.style.setProperty("display", "none", "important");
+        authGate.style.setProperty("opacity", "0", "important");
+        authGate.style.setProperty("visibility", "hidden", "important");
+        authGate.style.setProperty("pointer-events", "none", "important");
+      }
+      function showAuthGate() {
+        authGate.classList.remove("hidden");
+        authGate.style.removeProperty("display");
+        authGate.style.removeProperty("opacity");
+        authGate.style.removeProperty("visibility");
+        authGate.style.removeProperty("pointer-events");
+      }
+
+      // Show / Hide password toggle (supports both click and pointerdown/touch without double-firing)
+      function togglePasswordField(inputId, btnEl) {
+        const target = document.getElementById(inputId);
+        if (!target) return;
+        const nextType = target.getAttribute("type") === "password" ? "text" : "password";
+        try {
+          target.type = nextType;
+        } catch {
+          target.setAttribute("type", nextType);
+        }
+        if (btnEl) btnEl.textContent = nextType === "text" ? "Hide" : "Show";
+      }
+
+      document.addEventListener("click", (e) => {
+        const togglePassBtn = e.target.closest("[data-toggle-pass]");
+        if (!togglePassBtn) return;
+        e.preventDefault();
+        togglePasswordField(togglePassBtn.getAttribute("data-toggle-pass"), togglePassBtn);
+      });
+
+      function isDesktopViewport() {
+        return window.innerWidth >= 981;
+      }
+      function syncDeviceBackground() {
+        const useDesktop = isDesktopViewport();
+        htmlEl.style.setProperty("--bg-active-url", useDesktop ? "var(--bg-desktop-url)" : "var(--bg-mobile-url)");
+      }
+      window.addEventListener("resize", syncDeviceBackground, { passive: true });
+      window.addEventListener("orientationchange", syncDeviceBackground, { passive: true });
+
+      function compressImageDataUrl(file, maxDim, quality, callback) {
+        const reader = new FileReader();
+        reader.onload = () => {
+          if (typeof reader.result !== "string") return;
+          const img = new Image();
+          img.onload = () => {
+            let w = img.width, h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+              else { w = Math.round((w * maxDim) / h); h = maxDim; }
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = w; canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, w, h);
+            try {
+              const out = canvas.toDataURL("image/jpeg", quality);
+              callback(out);
+            } catch {
+              callback(reader.result);
+            }
+          };
+          img.onerror = () => callback(reader.result);
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function openMediaLightbox({ src, fallbackText, caption }) {
+        lightboxCaption.textContent = caption || "Preview";
+        if (src) {
+          lightboxImg.src = src;
+          lightboxImg.style.display = "block";
+          lightboxFallback.style.display = "none";
+        } else {
+          lightboxImg.style.display = "none";
+          lightboxFallback.textContent = fallbackText || "AGO";
+          lightboxFallback.style.display = "flex";
+        }
+        mediaLightbox.classList.add("open");
+      }
+      document.getElementById("closeLightboxBtn").addEventListener("click", () => mediaLightbox.classList.remove("open"));
+      mediaLightbox.addEventListener("click", (e) => { if (e.target === mediaLightbox) mediaLightbox.classList.remove("open"); });
+
+      document.getElementById("profAvatar").addEventListener("click", () => {
+        let activeUser = null;
+        try { activeUser = JSON.parse(safeGet(SESSION_KEY) || "null"); } catch {}
+        const uname = activeUser?.username || "guest";
+        const dname = activeUser?.displayName || "Guest";
+        const savedAvatar = getAvatarMap()[uname.toLowerCase()];
+        openMediaLightbox({
+          src: savedAvatar || "",
+          fallbackText: (dname || "G").charAt(0).toUpperCase(),
+          caption: `${dname} (@${uname}) — Profile Avatar`
+        });
+      });
+
+      document.getElementById("profileBanner").addEventListener("click", (e) => {
+        if (e.target.closest("button")) return;
+        let activeUser = null;
+        try { activeUser = JSON.parse(safeGet(SESSION_KEY) || "null"); } catch {}
+        const uname = activeUser?.username || "guest";
+        const dname = activeUser?.displayName || "Guest";
+        const savedBanner = getBannerMap()[uname.toLowerCase()];
+        openMediaLightbox({
+          src: savedBanner || "",
+          fallbackText: "BHD",
+          caption: `${dname} (@${uname}) — Profile Banner`
+        });
+      });
+
+      function openDrawer() {
+        profileDrawer.classList.remove("dragging");
+        profileDrawer.style.transform = "";
+        profileDrawer.classList.add("open");
+        drawerBackdrop.classList.add("open");
+        if (window.innerWidth < 1140) {
+          document.body.classList.add("drawer-locked");
+        }
+      }
+      function closeDrawer() {
+        profileDrawer.classList.remove("dragging");
+        profileDrawer.style.transform = "";
+        profileDrawer.classList.remove("open");
+        drawerBackdrop.classList.remove("open");
+        drawerBackdrop.style.opacity = "";
+        document.body.classList.remove("drawer-locked");
+      }
+      headerAvatarBtn.addEventListener("click", openDrawer);
+      closeDrawerBtn.addEventListener("click", closeDrawer);
+      drawerBackdrop.addEventListener("click", closeDrawer);
+      profileDrawer.querySelectorAll(".drawer-nav-item").forEach((a) => a.addEventListener("click", closeDrawer));
+
+      drawerBackdrop.addEventListener("touchmove", (e) => {
+        if (drawerBackdrop.classList.contains("open")) e.preventDefault();
+      }, { passive: false });
+
+      let touchStartX = 0, touchStartY = 0;
+      let gestureAxis = null;
+      let isEdgeSwipeOpening = false, isDrawerSwiping = false;
+      const drawerWidth = () => Math.min(window.innerWidth * 0.84, 315);
+
+      profileDrawer.addEventListener("touchmove", (e) => {
+        if (window.innerWidth >= 1140 || !profileDrawer.classList.contains("open")) return;
+        if (gestureAxis === "x") {
+          e.preventDefault();
+          return;
+        }
+        const atTop = profileDrawer.scrollTop <= 0;
+        const atBottom = profileDrawer.scrollTop + profileDrawer.clientHeight >= profileDrawer.scrollHeight - 1;
+        const t = e.touches[0];
+        const dy = t.clientY - touchStartY;
+        if ((atTop && dy > 0) || (atBottom && dy < 0)) {
+          e.preventDefault();
+        }
+      }, { passive: false });
+
+      document.addEventListener("touchstart", (e) => {
+        if (window.innerWidth >= 1140 || !authGate.classList.contains("hidden")) return;
+        const t = e.touches[0];
+        touchStartX = t.clientX;
+        touchStartY = t.clientY;
+        gestureAxis = null;
+        if (!profileDrawer.classList.contains("open") && t.clientX <= 28) {
+          isEdgeSwipeOpening = true;
+          profileDrawer.classList.add("dragging");
+        }
+      }, { passive: true });
+
+      profileDrawer.addEventListener("touchstart", (e) => {
+        if (window.innerWidth >= 1140 || !profileDrawer.classList.contains("open")) return;
+        const t = e.touches[0];
+        touchStartX = t.clientX;
+        touchStartY = t.clientY;
+        gestureAxis = null;
+        isDrawerSwiping = true;
+      }, { passive: true });
+
+      document.addEventListener("touchmove", (e) => {
+        if (!isEdgeSwipeOpening && !isDrawerSwiping) return;
+        const t = e.touches[0];
+        const dx = t.clientX - touchStartX;
+        const dy = t.clientY - touchStartY;
+        const absX = Math.abs(dx);
+        const absY = Math.abs(dy);
+
+        if (!gestureAxis && (absX > 10 || absY > 10)) {
+          gestureAxis = absX > absY * 1.15 ? "x" : "y";
+          if (gestureAxis === "y") {
+            isEdgeSwipeOpening = false;
+            isDrawerSwiping = false;
+            profileDrawer.classList.remove("dragging");
+            profileDrawer.style.transform = "";
+            drawerBackdrop.style.opacity = "";
+            return;
+          }
+          if (isDrawerSwiping) {
+            profileDrawer.classList.add("dragging");
+          }
+        }
+
+        if (gestureAxis !== "x") return;
+
+        if (isEdgeSwipeOpening) {
+          const clamped = Math.max(0, Math.min(drawerWidth(), dx));
+          const w = drawerWidth();
+          const pct = (-100 + (clamped / w) * 100).toFixed(2);
+          profileDrawer.style.transform = `translate3d(${pct}%, 0, 0)`;
+          drawerBackdrop.classList.add("open");
+          document.body.classList.add("drawer-locked");
+          drawerBackdrop.style.opacity = String(Math.min(1, clamped / w));
+        } else if (isDrawerSwiping) {
+          const clamped = Math.max(-drawerWidth(), Math.min(0, dx));
+          const w = drawerWidth();
+          const pct = ((clamped / w) * 100).toFixed(2);
+          profileDrawer.style.transform = `translate3d(${pct}%, 0, 0)`;
+          drawerBackdrop.style.opacity = String(Math.max(0, 1 + clamped / w));
+        }
+      }, { passive: true });
+
+      function finishTouchGesture(endX) {
+        drawerBackdrop.style.opacity = "";
+        const wasLockedX = gestureAxis === "x";
+        gestureAxis = null;
+        if (isEdgeSwipeOpening) {
+          isEdgeSwipeOpening = false;
+          profileDrawer.classList.remove("dragging");
+          profileDrawer.style.transform = "";
+          if (wasLockedX && endX - touchStartX > 65) openDrawer();
+          else closeDrawer();
+        } else if (isDrawerSwiping) {
+          isDrawerSwiping = false;
+          profileDrawer.classList.remove("dragging");
+          profileDrawer.style.transform = "";
+          if (wasLockedX && endX - touchStartX < -65) closeDrawer();
+          else if (profileDrawer.classList.contains("open")) openDrawer();
+        }
+      }
+      document.addEventListener("touchend", (e) => {
+        if (isEdgeSwipeOpening || isDrawerSwiping || gestureAxis) {
+          const endX = (e.changedTouches && e.changedTouches[0]) ? e.changedTouches[0].clientX : touchStartX;
+          finishTouchGesture(endX);
+        }
+      }, { passive: true });
+
+      document.getElementById("brandBtn").addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+
+      function getAvatarMap() {
+        try { const m = JSON.parse(safeGet(AVATAR_KEY) || "{}"); return m && typeof m === "object" ? m : {}; } catch { return {}; }
+      }
+      function setUserAvatarDataUrl(username, dataUrl) {
+        const key = (username || "guest").toLowerCase();
+        const map = getAvatarMap();
+        if (dataUrl) map[key] = dataUrl;
+        else delete map[key];
+        safeSet(AVATAR_KEY, JSON.stringify(map));
+      }
+
+      function getBannerMap() {
+        try { const m = JSON.parse(safeGet(BANNER_KEY) || "{}"); return m && typeof m === "object" ? m : {}; } catch { return {}; }
+      }
+      function setUserBannerDataUrl(username, dataUrl) {
+        const key = (username || "guest").toLowerCase();
+        const map = getBannerMap();
+        if (dataUrl) map[key] = dataUrl;
+        else delete map[key];
+        safeSet(BANNER_KEY, JSON.stringify(map));
+      }
+      function applyBannerForUser(username) {
+        const savedBanner = getBannerMap()[(username || "guest").toLowerCase()];
+        if (savedBanner && typeof savedBanner === "string") {
+          htmlEl.style.setProperty("--banner-bg-image", `url("${savedBanner}")`);
+          clearBannerBtn.style.display = "inline-flex";
+        } else {
+          htmlEl.style.setProperty("--banner-bg-image", "none");
+          clearBannerBtn.style.display = "none";
+        }
+      }
+
+      function getProfileMetaMap() {
+        try { const m = JSON.parse(safeGet(PROFILE_META_KEY) || "{}"); return m && typeof m === "object" ? m : {}; } catch { return {}; }
+      }
+      function setProfileMeta(key, metaObj) {
+        const map = getProfileMetaMap();
+        map[(key || "guest").toLowerCase()] = metaObj;
+        safeSet(PROFILE_META_KEY, JSON.stringify(map));
+      }
+
+      function updateProfileCard(userObj) {
+        const baseKey = (userObj?.username || "guest").toLowerCase();
+        const metaMap = getProfileMetaMap();
+        const customMeta = metaMap[baseKey] || Object.values(metaMap).find((m) => (m?.username || "").toLowerCase() === baseKey) || {};
+
+        const displayName = customMeta.displayName || (userObj ? userObj.displayName : "Guest");
+        const username = customMeta.username || (userObj ? userObj.username : "guest");
+        const role = userObj ? userObj.role : "Visitor";
+        const bio = customMeta.bio || userObj?.bio || (userObj ? "Member of AGO'S BLACKHOLE DOMAIN." : "Exploring AGO'S BLACKHOLE DOMAIN — novels, fan arts & live updates.");
+        const avatarEl = document.getElementById("profAvatar");
+        const initial = (displayName || "G").charAt(0).toUpperCase();
+        const savedAvatar = getAvatarMap()[baseKey] || getAvatarMap()[username.toLowerCase()];
+
+        document.getElementById("profDisplayName").textContent = displayName;
+        document.getElementById("profUsername").textContent = "@" + username;
+        document.getElementById("profRole").textContent = role;
+        document.getElementById("profBio").textContent = bio;
+        document.getElementById("profVerifiedBadge").style.display = userObj && userObj.canEdit !== false ? "inline-flex" : "none";
+        if (userObj) {
+          userBadge.textContent = "👤 " + displayName;
+        }
+
+        if (savedAvatar && typeof savedAvatar === "string") {
+          avatarEl.innerHTML = `<img src="${escAttr(savedAvatar)}" alt="${escAttr(displayName)}" />`;
+          headerAvatarBtn.innerHTML = `<img src="${escAttr(savedAvatar)}" alt="${escAttr(displayName)}" />`;
+        } else {
+          avatarEl.textContent = initial;
+          headerAvatarBtn.textContent = initial;
+        }
+        applyBannerForUser(baseKey);
+      }
+
+      const editProfileModal = document.getElementById("editProfileModal");
+      const editProfileForm = document.getElementById("editProfileForm");
+      const profNameInp = document.getElementById("profNameInp");
+      const profUserInp = document.getElementById("profUserInp");
+      const profBioInp = document.getElementById("profBioInp");
+      const editProfileError = document.getElementById("editProfileError");
+
+      document.getElementById("openEditProfileBtn").addEventListener("click", () => {
+        editProfileError.style.display = "none";
+        profNameInp.value = document.getElementById("profDisplayName").textContent.trim();
+        profUserInp.value = document.getElementById("profUsername").textContent.replace(/^@/, "").trim();
+        profBioInp.value = document.getElementById("profBio").textContent.trim();
+        editProfileModal.classList.add("open");
+      });
+      document.getElementById("closeEditProfileBtn").addEventListener("click", () => editProfileModal.classList.remove("open"));
+      editProfileModal.addEventListener("click", (e) => { if (e.target === editProfileModal) editProfileModal.classList.remove("open"); });
+
+      editProfileForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const newName = (profNameInp.value || "").trim();
+        const newUser = (profUserInp.value || "").trim().toLowerCase().replace(/^@/, "");
+        const newBio = (profBioInp.value || "").trim();
+        if (!newName) {
+          editProfileError.textContent = "Display name cannot be empty.";
+          editProfileError.style.display = "block";
+          return;
+        }
+        if (!/^[a-z0-9_]{2,20}$/.test(newUser)) {
+          editProfileError.textContent = "Username must be 2-20 letters, numbers, or underscores.";
+          editProfileError.style.display = "block";
+          return;
+        }
+        editProfileError.style.display = "none";
+        let activeUser = null;
+        try { activeUser = JSON.parse(safeGet(SESSION_KEY) || "null"); } catch {}
+        const sessionKey = (activeUser?.username || "guest").toLowerCase();
+        const payload = { displayName: newName, username: newUser, bio: newBio };
+        setProfileMeta(sessionKey, payload);
+        if (activeUser) {
+          activeUser.displayName = newName;
+          activeUser.username = newUser;
+          activeUser.bio = newBio;
+          safeSet(SESSION_KEY, JSON.stringify(activeUser));
+        }
+        updateProfileCard(activeUser);
+        editProfileModal.classList.remove("open");
+      });
+
+      function getSecurityCfg() {
+        try {
+          return { teamInviteCode: "AGOTEAM2026", googleClientId: "", ...(JSON.parse(safeGet(SECURITY_CFG_KEY) || "null") || {}) };
+        } catch {
+          return { teamInviteCode: "AGOTEAM2026", googleClientId: "" };
+        }
+      }
+      function saveSecurityCfg(obj) {
+        const merged = { ...getSecurityCfg(), ...obj };
+        safeSet(SECURITY_CFG_KEY, JSON.stringify(merged));
+        return merged;
+      }
+
+      const rememberedU = safeGet(LAST_USER_KEY);
+      if (rememberedU && loginUserInp) loginUserInp.value = rememberedU;
+
+      function getCustomAccounts() {
+        try { const c = JSON.parse(safeGet(CUSTOM_USERS_KEY) || "{}"); return c && typeof c === "object" ? c : {}; } catch { return {}; }
+      }
+      function getAllAccounts() {
+        const merged = { ...BASE_ACCOUNTS };
+        const custom = getCustomAccounts();
+        Object.keys(custom).forEach((k) => {
+          merged[k] = { ...(merged[k] || {}), ...custom[k] };
+        });
+        return merged;
+      }
+      function saveCustomAccount(u, obj) { const c = getCustomAccounts(); c[u] = obj; safeSet(CUSTOM_USERS_KEY, JSON.stringify(c)); }
+      function deleteCustomAccount(u) { const c = getCustomAccounts(); delete c[u]; safeSet(CUSTOM_USERS_KEY, JSON.stringify(c)); renderAccountsList(); }
+
+      function toggleAccountRole(u) {
+        const all = getAllAccounts();
+        const acc = all[u];
+        if (!acc || u === "ago") return;
+        const nextCanEdit = acc.canEdit === false;
+        const updated = {
+          ...acc,
+          canEdit: nextCanEdit,
+          role: nextCanEdit ? "Admin / Editor" : "Member"
+        };
+        saveCustomAccount(u, updated);
+        renderAccountsList();
+      }
+
+      function renderAccountsList() {
+        const box = document.getElementById("localAccountsList");
+        if (!box) return;
+        const all = getAllAccounts();
+        const keys = Object.keys(all);
+        box.innerHTML = keys.map((u) => {
+          const acc = all[u];
+          const isOwner = u === "ago";
+          const canEdit = acc.canEdit !== false;
+          const roleLabel = isOwner ? "Owner" : (canEdit ? "Admin / Editor" : "Member");
+          const promoteBtn = isOwner
+            ? ""
+            : `<button type="button" class="mini-btn mini-edit" data-toggle-role="${escAttr(u)}">${canEdit ? "Demote to Member" : "Promote to Admin"}</button>`;
+          const delBtn = (isOwner || u === "team")
+            ? ""
+            : `<button type="button" class="mini-btn mini-del" data-del-user="${escAttr(u)}">Delete</button>`;
+          return `<div class="acc-list-item">
+            <div>
+              <strong>${escHTML(acc.displayName)}</strong>
+              <span style="color:var(--accent);">@${escHTML(u)}</span>
+              <span class="tag" style="margin-left:4px;font-size:0.68rem;">${escHTML(roleLabel)}</span>
+            </div>
+            <div style="display:flex;gap:4px;flex-wrap:wrap;">${promoteBtn}${delBtn}</div>
+          </div>`;
+        }).join("");
+        box.querySelectorAll("[data-toggle-role]").forEach((btn) => {
+          btn.onclick = () => toggleAccountRole(btn.dataset.toggleRole);
+        });
+        box.querySelectorAll("[data-del-user]").forEach((btn) => {
+          btn.onclick = () => { if (confirm("Delete account @" + btn.dataset.delUser + "?")) deleteCustomAccount(btn.dataset.delUser); };
+        });
+      }
+
+      function switchAuthMode(mode) {
+        authError.style.display = authSuccess.style.display = regError.style.display = recError.style.display = "none";
+        loginBox.style.display = mode === "login" ? "block" : "none";
+        registerBox.style.display = mode === "register" ? "block" : "none";
+        recoverBox.style.display = mode === "recover" ? "block" : "none";
+        if (mode === "register") {
+          authHeading.textContent = "Create Account";
+          authSubText.textContent = "Register a member account or enter your Team Invite Code.";
+        } else if (mode === "recover") {
+          authHeading.textContent = "Recover Account";
+          authSubText.textContent = "Reset your password using your recovery code.";
+        } else {
+          authHeading.textContent = "Welcome Back";
+          authSubText.textContent = "Sign in with your domain account, Google, or continue as a guest.";
+        }
+      }
+      document.getElementById("showRegisterBtn").addEventListener("click", () => switchAuthMode("register"));
+      document.getElementById("showLoginBtn").addEventListener("click", () => switchAuthMode("login"));
+      document.getElementById("showRecoverBtn").addEventListener("click", () => switchAuthMode("recover"));
+      document.getElementById("backFromRecoverBtn").addEventListener("click", () => switchAuthMode("login"));
+
+      function getBgConfig() {
+        try { return { ...DEFAULT_BG, ...(JSON.parse(safeGet(BG_KEY) || "null") || {}) }; } catch { return { ...DEFAULT_BG }; }
+      }
+      function applyBgConfig(cfg) {
+        const mUrl = (cfg.mobile || DEFAULT_BG.mobile).trim().replace(/"/g, "");
+        const dUrl = (cfg.desktop || DEFAULT_BG.desktop).trim().replace(/"/g, "");
+        const accent = /^#[0-9a-fA-F]{6}$/.test(cfg.accent || "") ? cfg.accent : DEFAULT_BG.accent;
+        const radius = Number(cfg.radius ?? DEFAULT_BG.radius);
+        const fitMode = cfg.fitMode || DEFAULT_BG.fitMode;
+        const posMode = cfg.posMode || DEFAULT_BG.posMode;
+        htmlEl.style.setProperty("--bg-mobile-url", `url("${mUrl}")`);
+        htmlEl.style.setProperty("--bg-desktop-url", `url("${dUrl}")`);
+        syncDeviceBackground();
+        htmlEl.style.setProperty("--bg-size-mode", fitMode);
+        htmlEl.style.setProperty("--bg-pos-mode", posMode);
+        htmlEl.style.setProperty("--card-alpha", `${cfg.cardAlpha}%`);
+        htmlEl.style.setProperty("--section-alpha", `${cfg.sectionAlpha}%`);
+        htmlEl.style.setProperty("--accent", accent);
+        htmlEl.style.setProperty("--radius-card", `${radius}px`);
+        const expBar = document.getElementById("explorerBar");
+        if (expBar) expBar.classList.toggle("hidden-by-design", cfg.showExplorer === false);
+      }
+      applyBgConfig(getBgConfig());
+
+      const savedDraft = safeGet(STORAGE_KEY);
+      if (savedDraft) {
+        const mainEl = document.querySelector(".layout main");
+        const sideEl = document.querySelector(".layout aside.side-line");
+        const drawerSlotsEl = document.getElementById("drawerSlotsContainer");
+        try {
+          const temp = document.createElement("div");
+          temp.innerHTML = savedDraft;
+          const dMain = temp.querySelector("main");
+          const dSide = temp.querySelector("aside.side-line");
+          const dSlots = temp.querySelector("#drawerSlotsContainer");
+          if (dMain && mainEl) mainEl.innerHTML = dMain.innerHTML;
+          if (dSide && sideEl) sideEl.innerHTML = dSide.innerHTML;
+          if (dSlots && drawerSlotsEl) drawerSlotsEl.innerHTML = dSlots.innerHTML;
+        } catch {}
+      }
+
+      function applySearchAndFilters() {
+        const searchInp = document.getElementById("searchInput");
+        const q = (searchInp?.value || "").trim().toLowerCase();
+        let anyVisibleSection = false;
+        document.querySelectorAll("main > section").forEach((sec) => {
+          const secId = sec.id;
+          const matchesSection = activeSectionFilter === "all" || activeSectionFilter === secId;
+          if (!matchesSection) {
+            sec.classList.add("filtered-out");
+            return;
+          }
+          let visibleCardsInSec = 0;
+          sec.querySelectorAll(".card").forEach((card) => {
+            const text = card.textContent.toLowerCase();
+            const match = !q || text.includes(q);
+            card.classList.toggle("filtered-out", !match);
+            if (match) visibleCardsInSec++;
+          });
+          if (q && visibleCardsInSec === 0) {
+            sec.classList.add("filtered-out");
+          } else {
+            sec.classList.remove("filtered-out");
+            anyVisibleSection = true;
+          }
+        });
+        const emptyMsg = document.getElementById("emptyFilterMsg");
+        if (emptyMsg) emptyMsg.style.display = anyVisibleSection ? "none" : "block";
+      }
+
+      function bindExplorerEvents() {
+        const searchInp = document.getElementById("searchInput");
+        const clearSearchBtn = document.getElementById("clearSearchBtn");
+        const chipBtns = document.querySelectorAll("#filterChips .chip-btn");
+        if (searchInp) searchInp.addEventListener("input", applySearchAndFilters);
+        if (clearSearchBtn) {
+          clearSearchBtn.addEventListener("click", () => {
+            if (searchInp) searchInp.value = "";
+            activeSectionFilter = "all";
+            chipBtns.forEach((b) => b.classList.toggle("active", b.dataset.filter === "all"));
+            applySearchAndFilters();
+          });
+        }
+        chipBtns.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            activeSectionFilter = btn.dataset.filter || "all";
+            chipBtns.forEach((b) => b.classList.toggle("active", b === btn));
+            applySearchAndFilters();
+          });
+        });
+      }
+      bindExplorerEvents();
+
+      document.querySelector(".layout main").addEventListener("click", (e) => {
+        const img = e.target.closest("img.card-img");
+        if (!img) return;
+        const cardTitle = img.closest(".card")?.querySelector("h3")?.textContent || "Artwork Preview";
+        openMediaLightbox({ src: img.src, caption: cardTitle });
+      });
+
+      function updateThemeBtn() { toggleBtn.textContent = htmlEl.getAttribute("data-theme") === "dark" ? "☀️ Light Mode" : "🌙 Dark Mode"; }
+      toggleBtn.addEventListener("click", () => { htmlEl.setAttribute("data-theme", htmlEl.getAttribute("data-theme") === "dark" ? "light" : "dark"); updateThemeBtn(); });
+      updateThemeBtn();
+
+      function applyEditingMode(isOn) {
+        const active = Boolean(isOn && currentCanEdit);
+        document.body.classList.toggle("is-admin", active);
+        adminToggle.classList.toggle("active", active);
+        adminToggle.textContent = active ? "✅ Editing: ON" : "✏️ Editing: OFF";
+        if (active) attachAdminControls();
+      }
+
+      function applyUserSession(userObj) {
+        updateProfileCard(userObj);
+        if (userObj) {
+          safeSet(SESSION_KEY, JSON.stringify(userObj));
+          userBadge.textContent = "👤 " + userObj.displayName;
+          userBadge.classList.add("visible");
+          authActionBtn.textContent = "Sign Out";
+          currentCanEdit = userObj.canEdit !== false;
+          adminToggle.classList.toggle("can-edit-visible", currentCanEdit);
+          document.getElementById("adminBarText").textContent = "Editing ON (" + userObj.displayName + ")";
+          applyEditingMode(currentCanEdit);
+          hideAuthGate();
+        } else {
+          safeRemove(SESSION_KEY);
+          currentCanEdit = false;
+          userBadge.classList.remove("visible");
+          authActionBtn.textContent = "Sign In";
+          adminToggle.classList.remove("can-edit-visible");
+          applyEditingMode(false);
+        }
+      }
+
+      const savedSession = safeGet(SESSION_KEY);
+      if (savedSession) {
+        try { applyUserSession(JSON.parse(savedSession)); }
+        catch { safeRemove(SESSION_KEY); updateProfileCard(null); }
+      } else {
+        updateProfileCard(null);
+      }
+
+      function handleLogin() {
+        const u = (loginUserInp.value || "").trim().toLowerCase();
+        const p = (loginPassInp.value || "").trim();
+        authSuccess.style.display = "none";
+        if (!u || !p) {
+          authError.textContent = "Enter username and password.";
+          authError.style.display = "block";
+          return;
+        }
+        const acc = getAllAccounts()[u];
+        if (acc && acc.pass === p) {
+          authError.style.display = "none";
+          if (rememberUserChk && rememberUserChk.checked) safeSet(LAST_USER_KEY, u);
+          else safeRemove(LAST_USER_KEY);
+          loginPassInp.value = "";
+          applyUserSession({
+            username: u,
+            displayName: acc.displayName,
+            role: acc.role,
+            bio: acc.bio || "",
+            canEdit: acc.canEdit !== false
+          });
+        } else {
+          authError.textContent = "Invalid username or password. (Try AGO / agos2026)";
+          authError.style.display = "block";
+        }
+      }
+
+      function handleRegister() {
+        const u = (regUserInp.value || "").trim().toLowerCase();
+        const displayRaw = (regDisplayInp.value || "").trim();
+        const p = (regPassInp.value || "").trim();
+        const rec = (regRecoveryInp.value || "").trim();
+        const teamCode = (regTeamCodeInp.value || "").trim();
+        if (!/^[a-z0-9_]{3,18}$/.test(u)) { regError.textContent = "Username must be 3-18 letters, numbers, or underscores."; regError.style.display = "block"; return; }
+        if (p.length < 4) { regError.textContent = "Password must be at least 4 characters."; regError.style.display = "block"; return; }
+        if (rec.length < 3) { regError.textContent = "Enter a recovery word/code (at least 3 characters) so you can recover your account."; regError.style.display = "block"; return; }
+        if (getAllAccounts()[u]) { regError.textContent = "That username is already taken."; regError.style.display = "block"; return; }
+
+        const secCfg = getSecurityCfg();
+        const validTeamCode = (secCfg.teamInviteCode || "").trim();
+        if (teamCode && (!validTeamCode || teamCode !== validTeamCode)) {
+          regError.textContent = "Invalid Team Invite Code. Leave it blank to register as a normal Member.";
+          regError.style.display = "block";
+          return;
+        }
+        const isTeamEditor = Boolean(teamCode && validTeamCode && teamCode === validTeamCode);
+        saveCustomAccount(u, {
+          pass: p,
+          displayName: displayRaw || u,
+          role: isTeamEditor ? "Team Editor" : "Member",
+          recovery: rec,
+          bio: isTeamEditor ? "Official Team Member of AGO'S BLACKHOLE DOMAIN." : "Joined AGO'S BLACKHOLE DOMAIN.",
+          canEdit: isTeamEditor
+        });
+        regError.style.display = "none";
+        regUserInp.value = regDisplayInp.value = regPassInp.value = regRecoveryInp.value = regTeamCodeInp.value = "";
+        switchAuthMode("login");
+        loginUserInp.value = u;
+        authSuccess.textContent = (isTeamEditor ? "Team Editor account created for @" : "Account created for @") + u + ". Sign in now!";
+        authSuccess.style.display = "block";
+      }
+
+      function handleRecover() {
+        const u = (recUserInp.value || "").trim().toLowerCase();
+        const code = (recCodeInp.value || "").trim();
+        const newPass = (recNewPassInp.value || "").trim();
+        const acc = getAllAccounts()[u];
+        if (!acc) { recError.textContent = "Username not found."; recError.style.display = "block"; return; }
+        if (newPass.length < 4) { recError.textContent = "New password must be at least 4 characters."; recError.style.display = "block"; return; }
+        const masterRecovery = BASE_ACCOUNTS["ago"].recovery;
+        const validCode = (acc.recovery && code === acc.recovery) || (code === masterRecovery);
+        if (!validCode) {
+          recError.textContent = "Incorrect recovery code.";
+          recError.style.display = "block";
+          return;
+        }
+        saveCustomAccount(u, { ...acc, pass: newPass });
+        recError.style.display = "none";
+        recUserInp.value = recCodeInp.value = recNewPassInp.value = "";
+        switchAuthMode("login");
+        loginUserInp.value = u;
+        authSuccess.textContent = "Password updated for @" + u + "! Sign in with your new password.";
+        authSuccess.style.display = "block";
+      }
+
+      function handleGoogleSignIn() {
+        const secCfg = getSecurityCfg();
+        if (secCfg.googleClientId && window.google && window.google.accounts && window.google.accounts.id) {
+          window.google.accounts.id.initialize({
+            client_id: secCfg.googleClientId,
+            callback: (resp) => {
+              try {
+                const payload = JSON.parse(atob(resp.credential.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
+                const gUser = (payload.email || "google_user").split("@")[0].toLowerCase().replace(/[^a-z0-9_]/g, "_").slice(0, 18);
+                const existing = getAllAccounts()[gUser];
+                const canEdit = existing ? existing.canEdit !== false : false;
+                const role = existing ? existing.role : "Google Member";
+                if (!existing) {
+                  saveCustomAccount(gUser, { pass: "google_oauth", displayName: payload.name || gUser, role, recovery: payload.email || gUser, bio: "Signed in with Google.", canEdit: false });
+                }
+                applyUserSession({ username: gUser, displayName: payload.name || gUser, role, bio: "Signed in with Google.", canEdit });
+              } catch {
+                authError.textContent = "Google sign-in token could not be read.";
+                authError.style.display = "block";
+              }
+            }
+          });
+          window.google.accounts.id.prompt();
+          return;
+        }
+        const gName = window.prompt("Continue with Google — Enter your Google Name or Email:", "Google Member");
+        const cleanName = (gName && gName.trim()) ? gName.trim() : "Google Member";
+        const baseHandle = cleanName.split("@")[0].toLowerCase().replace(/[^a-z0-9_]/g, "_").replace(/^_+|_+$/g, "").slice(0, 16) || "google_user";
+        const gUser = "g_" + baseHandle;
+        const existing = getAllAccounts()[gUser];
+        if (!existing) {
+          saveCustomAccount(gUser, {
+            pass: "google_local",
+            displayName: cleanName.split("@")[0],
+            role: "Google Member",
+            recovery: cleanName,
+            bio: "Connected via Google profile.",
+            canEdit: false
+          });
+        }
+        const acc = getAllAccounts()[gUser];
+        applyUserSession({
+          username: gUser,
+          displayName: acc.displayName,
+          role: acc.role,
+          bio: acc.bio || "",
+          canEdit: acc.canEdit !== false
+        });
+      }
+
+      doLoginBtn.addEventListener("click", handleLogin);
+      loginPassInp.addEventListener("keydown", (e) => { if (e.key === "Enter") handleLogin(); });
+      loginUserInp.addEventListener("keydown", (e) => { if (e.key === "Enter") handleLogin(); });
+      document.getElementById("doRegisterBtn").addEventListener("click", handleRegister);
+      regPassInp.addEventListener("keydown", (e) => { if (e.key === "Enter") handleRegister(); });
+      document.getElementById("doRecoverBtn").addEventListener("click", handleRecover);
+      recNewPassInp.addEventListener("keydown", (e) => { if (e.key === "Enter") handleRecover(); });
+      document.getElementById("googleSignInBtn").addEventListener("click", handleGoogleSignIn);
+      document.getElementById("continueGuestBtn").addEventListener("click", () => {
+        updateProfileCard(null);
+        hideAuthGate();
+      });
+      document.getElementById("clearCacheFixBtn").addEventListener("click", () => {
+        [STORAGE_KEY, SESSION_KEY, BG_KEY, CUSTOM_USERS_KEY, AVATAR_KEY, BANNER_KEY, PROFILE_META_KEY, SECURITY_CFG_KEY, LAST_USER_KEY].forEach(safeRemove);
+        location.reload();
+      });
+      authActionBtn.addEventListener("click", () => {
+        if (safeGet(SESSION_KEY)) applyUserSession(null);
+        switchAuthMode("login");
+        showAuthGate();
+      });
+
+      adminToggle.addEventListener("click", () => {
+        if (!currentCanEdit) return;
+        const nextState = !document.body.classList.contains("is-admin");
+        applyEditingMode(nextState);
+      });
+
+      document.getElementById("pickAvatarBtn").addEventListener("click", () => openGalleryFor("__PROFILE_AVATAR__"));
+      document.getElementById("pickBannerBtn").addEventListener("click", () => openGalleryFor("__PROFILE_BANNER__"));
+      clearBannerBtn.addEventListener("click", () => {
+        let activeUser = null;
+        try { activeUser = JSON.parse(safeGet(SESSION_KEY) || "null"); } catch {}
+        setUserBannerDataUrl(activeUser?.username || "guest", "");
+        applyBannerForUser(activeUser?.username || "guest");
+      });
+
+      document.getElementById("openControlPanelBtn").addEventListener("click", () => {
+        renderAccountsList();
+        const secCfg = getSecurityCfg();
+        document.getElementById("teamInviteCodeInp").value = secCfg.teamInviteCode || "";
+        document.getElementById("googleClientIdInp").value = secCfg.googleClientId || "";
+        document.getElementById("backupJsonArea").value = JSON.stringify({ bg: getBgConfig(), security: secCfg, profileMeta: getProfileMetaMap(), customAccounts: getCustomAccounts(), draftHtml: safeGet(STORAGE_KEY) || null }, null, 2);
+        controlPanelModal.classList.add("open");
+      });
+      document.getElementById("saveTeamCodeBtn").addEventListener("click", () => {
+        const code = document.getElementById("teamInviteCodeInp").value.trim();
+        saveSecurityCfg({ teamInviteCode: code });
+        alert(code ? "Team Invite Code updated!" : "Team Invite Code cleared.");
+      });
+      document.getElementById("saveGoogleIdBtn").addEventListener("click", () => {
+        const cid = document.getElementById("googleClientIdInp").value.trim();
+        saveSecurityCfg({ googleClientId: cid });
+        alert(cid ? "Google Client ID saved!" : "Google Client ID cleared.");
+      });
+      document.getElementById("closeControlPanelBtn").addEventListener("click", () => controlPanelModal.classList.remove("open"));
+      document.getElementById("exportSettingsBtn").addEventListener("click", async () => {
+        const text = document.getElementById("backupJsonArea").value.trim();
+        if (!text) return;
+        try { await navigator.clipboard.writeText(text); alert("Settings JSON copied!"); } catch { prompt("Copy settings JSON:", text); }
+      });
+      document.getElementById("importSettingsBtn").addEventListener("click", () => {
+        try {
+          const parsed = JSON.parse(document.getElementById("backupJsonArea").value.trim());
+          if (parsed.bg) { const m = { ...DEFAULT_BG, ...parsed.bg }; safeSet(BG_KEY, JSON.stringify(m)); applyBgConfig(m); }
+          if (parsed.customAccounts && typeof parsed.customAccounts === "object") safeSet(CUSTOM_USERS_KEY, JSON.stringify(parsed.customAccounts));
+          if (typeof parsed.draftHtml === "string" && parsed.draftHtml.trim()) safeSet(STORAGE_KEY, parsed.draftHtml);
+          alert("Settings imported! Reloading..."); location.reload();
+        } catch { alert("Invalid JSON format."); }
+      });
+
+      function openGalleryFor(inputId) { galleryTargetInputId = inputId; galleryPickerInput.value = ""; galleryPickerInput.click(); }
+      galleryPickerInput.addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file || !galleryTargetInputId) return;
+        const isAvatar = galleryTargetInputId === "__PROFILE_AVATAR__";
+        const maxDim = isAvatar ? 520 : 1280;
+        compressImageDataUrl(file, maxDim, 0.84, (compressedDataUrl) => {
+          let activeUser = null;
+          try { activeUser = JSON.parse(safeGet(SESSION_KEY) || "null"); } catch {}
+          if (galleryTargetInputId === "__PROFILE_AVATAR__") {
+            setUserAvatarDataUrl(activeUser?.username || "guest", compressedDataUrl);
+            updateProfileCard(activeUser);
+            return;
+          }
+          if (galleryTargetInputId === "__PROFILE_BANNER__") {
+            setUserBannerDataUrl(activeUser?.username || "guest", compressedDataUrl);
+            applyBannerForUser(activeUser?.username || "guest");
+            return;
+          }
+          const targetInp = document.getElementById(galleryTargetInputId);
+          if (targetInp) {
+            targetInp.value = compressedDataUrl;
+            if (galleryTargetInputId === "bgMobileInp" || galleryTargetInputId === "bgDesktopInp") {
+              applyBgConfig({
+                mobile: document.getElementById("bgMobileInp").value,
+                desktop: document.getElementById("bgDesktopInp").value,
+                fitMode: bgFitSel.value,
+                posMode: bgPosSel.value,
+                cardAlpha: Number(cardAlphaRange.value),
+                sectionAlpha: Number(sectionAlphaRange.value),
+                accent: accentColorInp.value,
+                radius: Number(cardRadiusRange.value),
+                showExplorer: showExplorerChk.checked
+              });
+            }
+          }
+        });
+      });
+      document.getElementById("pickMobileBgBtn").addEventListener("click", () => openGalleryFor("bgMobileInp"));
+      document.getElementById("pickDesktopBgBtn").addEventListener("click", () => openGalleryFor("bgDesktopInp"));
+      document.getElementById("pickCardImgBtn").addEventListener("click", () => openGalleryFor("inpImg"));
+
+      const bgFitSel = document.getElementById("bgFitSel");
+      const bgPosSel = document.getElementById("bgPosSel");
+      const showExplorerChk = document.getElementById("showExplorerChk");
+      const accentColorInp = document.getElementById("accentColorInp"), cardRadiusRange = document.getElementById("cardRadiusRange"), cardRadiusVal = document.getElementById("cardRadiusVal");
+      const cardAlphaRange = document.getElementById("cardAlphaRange"), sectionAlphaRange = document.getElementById("sectionAlphaRange");
+      const cardAlphaVal = document.getElementById("cardAlphaVal"), sectionAlphaVal = document.getElementById("sectionAlphaVal");
+      cardRadiusRange.addEventListener("input", () => { cardRadiusVal.textContent = cardRadiusRange.value; });
+      cardAlphaRange.addEventListener("input", () => { cardAlphaVal.textContent = cardAlphaRange.value; });
+      sectionAlphaRange.addEventListener("input", () => { sectionAlphaVal.textContent = sectionAlphaRange.value; });
+
+      function syncDesignModal(cfg) {
+        document.getElementById("bgMobileInp").value = cfg.mobile;
+        document.getElementById("bgDesktopInp").value = cfg.desktop;
+        bgFitSel.value = cfg.fitMode || DEFAULT_BG.fitMode;
+        bgPosSel.value = cfg.posMode || DEFAULT_BG.posMode;
+        accentColorInp.value = cfg.accent || DEFAULT_BG.accent;
+        cardRadiusRange.value = cfg.radius ?? DEFAULT_BG.radius;
+        cardAlphaRange.value = cfg.cardAlpha; sectionAlphaRange.value = cfg.sectionAlpha;
+        cardRadiusVal.textContent = cardRadiusRange.value; cardAlphaVal.textContent = cfg.cardAlpha; sectionAlphaVal.textContent = cfg.sectionAlpha;
+        showExplorerChk.checked = cfg.showExplorer !== false;
+      }
+      document.getElementById("openBgModalBtn").addEventListener("click", () => { syncDesignModal(getBgConfig()); bgModal.classList.add("open"); });
+      document.getElementById("closeBgModalBtn").addEventListener("click", () => { applyBgConfig(getBgConfig()); bgModal.classList.remove("open"); });
+      document.getElementById("resetBgBtn").addEventListener("click", () => { safeRemove(BG_KEY); applyBgConfig(DEFAULT_BG); syncDesignModal(DEFAULT_BG); });
+      document.getElementById("saveBgBtn").addEventListener("click", () => {
+        const cfg = {
+          mobile: document.getElementById("bgMobileInp").value.trim() || DEFAULT_BG.mobile,
+          desktop: document.getElementById("bgDesktopInp").value.trim() || DEFAULT_BG.desktop,
+          fitMode: bgFitSel.value,
+          posMode: bgPosSel.value,
+          cardAlpha: Number(cardAlphaRange.value),
+          sectionAlpha: Number(sectionAlphaRange.value),
+          accent: accentColorInp.value,
+          radius: Number(cardRadiusRange.value),
+          showExplorer: showExplorerChk.checked
+        };
+        if (safeSet(BG_KEY, JSON.stringify(cfg))) {
+          applyBgConfig(cfg);
+          bgModal.classList.remove("open");
+        }
+      });
+
+      function attachAdminControls() {
+        document.querySelectorAll(".card").forEach((card) => {
+          if (card.querySelector(".card-admin-tools")) return;
+          const t = document.createElement("div"); t.className = "card-admin-tools admin-only";
+          t.innerHTML = '<button type="button" class="mini-btn mini-edit">Edit</button><button type="button" class="mini-btn mini-del">×</button>';
+          t.querySelector(".mini-edit").onclick = () => openCardEditor("edit", null, card);
+          t.querySelector(".mini-del").onclick = () => { if (confirm("Delete card?")) { card.remove(); saveDraft(); } };
+          card.appendChild(t);
+        });
+        document.querySelectorAll(".side-slot, .profile-slot").forEach((slot) => {
+          if (slot.querySelector(".card-admin-tools")) return;
+          const t = document.createElement("div"); t.className = "card-admin-tools admin-only";
+          t.innerHTML = '<button type="button" class="mini-btn mini-edit">Edit</button><button type="button" class="mini-btn mini-del">×</button>';
+          t.querySelector(".mini-edit").onclick = () => openSlotEditor("slot-edit", slot);
+          t.querySelector(".mini-del").onclick = () => { if (confirm("Delete slot?")) { slot.remove(); saveDraft(); } };
+          slot.appendChild(t);
+        });
+      }
+
+      function openCardEditor(mode, sectionId, cardEl = null) {
+        editContext = { mode, sectionId, targetEl: cardEl };
+        document.getElementById("modalTitle").textContent = mode === "add" ? "Add New Card" : "Edit Card";
+        ["fieldTag", "fieldImg", "fieldLink"].forEach((id) => (document.getElementById(id).style.display = "block"));
+        if (mode === "edit" && cardEl) {
+          document.getElementById("inpTitle").value = cardEl.querySelector("h3")?.textContent || "";
+          document.getElementById("inpDesc").value = cardEl.querySelector("p")?.textContent || "";
+          document.getElementById("inpTag").value = cardEl.querySelector(".tag")?.textContent || "";
+          document.getElementById("inpImg").value = cardEl.querySelector("img.card-img")?.getAttribute("src") || "";
+          document.getElementById("inpLink").value = cardEl.querySelector("a.card-link")?.getAttribute("href") || "";
+        } else form.reset();
+        modal.classList.add("open");
+      }
+
+      function openSlotEditor(mode, slotEl = null, containerId = "sideSlotsContainer", slotClass = "side-slot") {
+        editContext = { mode, targetEl: slotEl, containerId, slotClass };
+        document.getElementById("modalTitle").textContent = mode === "slot-add" ? "Add New Slot" : "Edit Slot";
+        ["fieldTag", "fieldImg", "fieldLink"].forEach((id) => (document.getElementById(id).style.display = "none"));
+        if (mode === "slot-edit" && slotEl) {
+          document.getElementById("inpTitle").value = slotEl.querySelector("strong")?.textContent || "";
+          document.getElementById("inpDesc").value = slotEl.querySelector("span")?.textContent || "";
+        } else form.reset();
+        modal.classList.add("open");
+      }
+
+      document.querySelectorAll(".add-card-btn[data-section]").forEach((b) => b.addEventListener("click", () => openCardEditor("add", b.dataset.section)));
+      document.getElementById("addSideSlotBtn").addEventListener("click", () => openSlotEditor("slot-add", null, "sideSlotsContainer", "side-slot"));
+      document.getElementById("addDrawerSlotBtn").addEventListener("click", () => openSlotEditor("slot-add", null, "drawerSlotsContainer", "profile-slot"));
+
+      document.getElementById("editHeroBtn").addEventListener("click", () => {
+        editContext = { mode: "hero" }; document.getElementById("modalTitle").textContent = "Edit Main Header";
+        ["fieldTag", "fieldImg", "fieldLink"].forEach((id) => (document.getElementById(id).style.display = "none"));
+        document.getElementById("inpTitle").value = document.getElementById("heroTitle").textContent;
+        document.getElementById("inpDesc").value = document.getElementById("heroDesc").textContent.trim();
+        modal.classList.add("open");
+      });
+      document.getElementById("cancelModalBtn").addEventListener("click", () => modal.classList.remove("open"));
+
+      function buildCardHTML(title, desc, tag, img, link) {
+        const imgH = img ? `<img class="card-img" src="${escAttr(img)}" alt="${escAttr(title)}" />` : "";
+        const tagH = tag ? `<span class="tag">${escHTML(tag)}</span>` : `<span></span>`;
+        const linkH = link ? `<a class="card-link" href="${escAttr(link)}" target="_blank" rel="noopener">Open ↗</a>` : "";
+        return `<div>${imgH}<h3>${escHTML(title)}</h3><p>${escHTML(desc)}</p></div><div class="card-footer">${tagH}${linkH}</div>`;
+      }
+
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const title = document.getElementById("inpTitle").value.trim(), desc = document.getElementById("inpDesc").value.trim();
+        const tag = document.getElementById("inpTag").value.trim(), img = document.getElementById("inpImg").value.trim(), link = document.getElementById("inpLink").value.trim();
+        if (editContext.mode === "hero") { document.getElementById("heroTitle").textContent = title; document.getElementById("heroDesc").textContent = desc; }
+        else if (editContext.mode === "add") { const c = document.createElement("div"); c.className = "card"; c.innerHTML = buildCardHTML(title, desc, tag, img, link); document.getElementById("grid-" + editContext.sectionId).appendChild(c); }
+        else if (editContext.mode === "edit" && editContext.targetEl) editContext.targetEl.innerHTML = buildCardHTML(title, desc, tag, img, link);
+        else if (editContext.mode === "slot-add") {
+          const s = document.createElement("div");
+          s.className = editContext.slotClass || "side-slot";
+          s.innerHTML = `<strong>${escHTML(title)}</strong><span>${escHTML(desc)}</span>`;
+          document.getElementById(editContext.containerId || "sideSlotsContainer").appendChild(s);
+        }
+        else if (editContext.mode === "slot-edit" && editContext.targetEl) editContext.targetEl.innerHTML = `<strong>${escHTML(title)}</strong><span>${escHTML(desc)}</span>`;
+        attachAdminControls(); saveDraft(); modal.classList.remove("open");
+      });
+
+      function saveDraft() {
+        const layoutClone = document.querySelector(".layout").cloneNode(true);
+        layoutClone.querySelectorAll(".card-admin-tools").forEach((el) => el.remove());
+        safeSet(STORAGE_KEY, layoutClone.innerHTML);
+      }
+      document.getElementById("resetLocalBtn").addEventListener("click", () => { if (confirm("Reset local changes?")) { safeRemove(STORAGE_KEY); safeRemove(BG_KEY); location.reload(); } });
+
+      document.getElementById("copyHtmlBtn").addEventListener("click", async () => {
+        const cfg = getBgConfig(), d = document.documentElement.cloneNode(true);
+        d.style.setProperty("--bg-mobile-url", `url("${cfg.mobile.startsWith("data:") ? DEFAULT_BG.mobile : cfg.mobile}")`);
+        d.style.setProperty("--bg-desktop-url", `url("${cfg.desktop.startsWith("data:") ? DEFAULT_BG.desktop : cfg.desktop}")`);
+        d.style.setProperty("--bg-active-url", "var(--bg-mobile-url)");
+        d.style.setProperty("--bg-size-mode", cfg.fitMode || DEFAULT_BG.fitMode);
+        d.style.setProperty("--bg-pos-mode", cfg.posMode || DEFAULT_BG.posMode);
+        d.style.setProperty("--banner-bg-image", "none");
+        d.style.setProperty("--card-alpha", `${cfg.cardAlpha}%`); d.style.setProperty("--section-alpha", `${cfg.sectionAlpha}%`);
+        d.style.setProperty("--accent", cfg.accent || DEFAULT_BG.accent); d.style.setProperty("--radius-card", `${cfg.radius ?? DEFAULT_BG.radius}px`);
+        const gateEl = d.querySelector("#authGate");
+        if (gateEl) {
+          gateEl.classList.remove("hidden");
+          gateEl.removeAttribute("style");
+        }
+        d.querySelector("body").classList.remove("is-admin", "drawer-locked");
+        d.querySelector("#profileDrawer")?.classList.remove("open", "dragging");
+        d.querySelector("#drawerBackdrop")?.classList.remove("open");
+        d.querySelector("#mediaLightbox")?.classList.remove("open");
+        d.querySelector("#userBadge")?.classList.remove("visible");
+        if (d.querySelector("#authActionBtn")) d.querySelector("#authActionBtn").textContent = "Sign In";
+        d.querySelectorAll(".card-admin-tools").forEach((el) => el.remove());
+        ["#editorModal", "#bgModal", "#controlPanelModal", "#editProfileModal"].forEach((sel) => d.querySelector(sel)?.classList.remove("open"));
+        const full = "<!DOCTYPE html>\n" + d.outerHTML;
+        try { await navigator.clipboard.writeText(full); alert("Updated v0.8.3 HTML copied!"); } catch { prompt("Copy code:", full); }
+      });
+
+
+      // Ensure auth buttons always respond even if any earlier code encounters an edge case
+      function forceSwitchAuthMode(mode) {
+        try {
+          if (typeof switchAuthMode === "function") {
+            switchAuthMode(mode);
+            return;
+          }
+        } catch {}
+        if (loginBox) loginBox.style.display = mode === "login" ? "block" : "none";
+        if (registerBox) registerBox.style.display = mode === "register" ? "block" : "none";
+        if (recoverBox) recoverBox.style.display = mode === "recover" ? "block" : "none";
+      }
+
+      const regSwitchBtn = document.getElementById("showRegisterBtn");
+      if (regSwitchBtn) {
+        regSwitchBtn.onclick = (e) => {
+          e.preventDefault();
+          forceSwitchAuthMode("register");
+        };
+      }
+      const loginSwitchBtn = document.getElementById("showLoginBtn");
+      if (loginSwitchBtn) {
+        loginSwitchBtn.onclick = (e) => {
+          e.preventDefault();
+          forceSwitchAuthMode("login");
+        };
+      }
+      const doRegBtnEl = document.getElementById("doRegisterBtn");
+      if (doRegBtnEl) {
+        doRegBtnEl.onclick = (e) => {
+          e.preventDefault();
+          try {
+            handleRegister();
+          } catch (err) {
+            if (regError) {
+              regError.textContent = "Registration error: " + (err && err.message ? err.message : String(err));
+              regError.style.display = "block";
+            }
+          }
+        };
+      }
+
+      function escHTML(s) { return s.replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m])); }
+      function escAttr(s) { return s.replace(/"/g, "&quot;"); }
+    })();
+  </script>
+</body>
+</html>
